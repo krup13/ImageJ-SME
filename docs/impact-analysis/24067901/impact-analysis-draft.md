@@ -27,13 +27,13 @@ This change request is classified as perfective maintenance because it improves 
 
 The resizing restriction is explicitly defined by `setResizable(false)` in `ij/ImageJ.java` at line 200, as shown in Figure 1.
 
-![Figure 1 - Main window resizing restriction](./01-main-window.png)
+![Figure 1 - Main window resizing restriction](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/01-main-window.png)
 
 *Figure 1: Existing main window resizing restriction in ImageJ.java.*
 
 The running ImageJ application also displays a disabled maximize button, demonstrating the existing window restriction.
 
-![Figure 15 - Existing application behaviour](./15-existing-behaviour.png)
+![Figure 15 - Existing application behaviour](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/15-existing-behaviour.png)
 
 *Figure 15: Existing ImageJ main window with a disabled maximize button.*
 
@@ -129,7 +129,7 @@ The main window initialization was identified as the primary modification target
 
 Further inspection revealed that the main window uses `BorderLayout` to position the toolbar in the center and the status bar at the bottom. The status bar contains the status line and progress bar.
 
-![Figure 2 - Main window layout](./02-window-layout.png)
+![Figure 2 - Main window layout](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/02-window-layout.png)
 
 *Figure 2: Existing main window layout and component initialization in ImageJ.java.*
 
@@ -145,19 +145,19 @@ The toolbar sizing methods were examined to determine how the toolbar responds t
 
 Both `getPreferredSize()` and `getMinimumSize()` return the shared dimension variable `ps`.
 
-![Figure 3 - Toolbar sizing methods](./03-toolbar-sizing.png)
+![Figure 3 - Toolbar sizing methods](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/03-toolbar-sizing.png)
 
 *Figure 3: Preferred and minimum toolbar sizing methods.*
 
 Further inspection revealed that `ps` is recalculated when additional toolbar space is required.
 
-![Figure 4 - Toolbar dimension calculation](./04-toolbar-dimensions.png)
+![Figure 4 - Toolbar dimension calculation](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/04-toolbar-dimensions.png)
 
 *Figure 4: Recalculation of toolbar dimensions when extra tools are added.*
 
 Within `addTool(String toolTip)`, line 1761 recalculates the toolbar dimensions, while line 1762 calls `IJ.getInstance().pack()` to repack the main application window.
 
-![Figure 5 - Adding custom toolbar tools](./05-toolbar-addtool.png)
+![Figure 5 - Adding custom toolbar tools](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/05-toolbar-addtool.png)
 
 *Figure 5: The addTool() method recalculates toolbar dimensions and repacks the main window.*
 
@@ -175,7 +175,7 @@ A repository-wide keyword search for `IJ.getInstance().pack()` identified anothe
 
 When extra tools are removed, the method resets the number of extra tools, recalculates the toolbar dimensions and calls `IJ.getInstance().pack()` at line 1585.
 
-![Figure 7 - Removing custom toolbar tools](./07-toolbar-removetools.png)
+![Figure 7 - Removing custom toolbar tools](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/07-toolbar-removetools.png)
 
 *Figure 7: The removeTools() method recalculates toolbar dimensions and repacks the main window.*
 
@@ -215,7 +215,7 @@ The Find All References feature was used to identify methods that call or refere
 
 The static analysis identified four references, consisting of the method declaration and three call sites.
 
-![Figure 10 - Static analysis of addTool](./10-static-analysis-addtool.png)
+![Figure 10 - Static analysis of addTool](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/10-static-analysis-addtool.png)
 
 *Figure 10: Find All References results for the addTool() method.*
 
@@ -235,7 +235,7 @@ Modifying the window repacking behaviour within `addTool()` may therefore affect
 
 The Find All References feature was also used to investigate the `removeTools()` method.
 
-![Figure 11 - Static analysis of removeTools](./11-static-analysis-removetools.png)
+![Figure 11 - Static analysis of removeTools](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/11-static-analysis-removetools.png)
 
 *Figure 11: Find All References results for the removeTools() method.*
 
@@ -262,7 +262,7 @@ The following command was executed:
 git --no-pager grep -n -F "IJ.getInstance().pack()" -- ij
 ```
 
-![Figure 6 - Window repacking dependency search](./06-pack-dependency-search.png)
+![Figure 6 - Window repacking dependency search](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/06-pack-dependency-search.png)
 
 *Figure 6: Repository-wide search for explicit main window repacking calls.*
 
@@ -285,7 +285,7 @@ git grep -n "addMacroTool(" -- ij/plugin/MacroInstaller.java
 git grep -n "addPlugInTool(" -- ij/plugin/tool/PlugInTool.java
 ```
 
-![Figure 16 - Additional dependency verification](./16-dependency-verification.png)
+![Figure 16 - Additional dependency verification](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/16-dependency-verification.png)
 
 *Figure 16: Verification of additional method-call sites in the local repository.*
 
@@ -330,7 +330,7 @@ The following command was executed:
 git --no-pager log -5 --oneline --name-only -- ij/ImageJ.java ij/gui/Toolbar.java
 ```
 
-![Figure 12 - Git version history analysis](./12-git-history.png)
+![Figure 12 - Git version history analysis](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/12-git-history.png)
 
 *Figure 12: Five recent commits affecting the selected SIS files.*
 
@@ -399,13 +399,13 @@ The progress bar was investigated because it is contained within the status bar 
 
 The `getPreferredSize()` method in `ij/gui/ProgressBar.java` returns a dimension based on `canvasWidth` and `canvasHeight`.
 
-![Figure 8 - Progress bar sizing](./08-progressbar-sizing.png)
+![Figure 8 - Progress bar sizing](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/08-progressbar-sizing.png)
 
 *Figure 8: The getPreferredSize() method defines the preferred dimensions of the progress bar.*
 
 Further inspection of the constructor and `init()` method revealed that the progress bar dimensions are assigned during initialization.
 
-![Figure 9 - Progress bar initialization](./09-progressbar-initialization.png)
+![Figure 9 - Progress bar initialization](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/09-progressbar-initialization.png)
 
 *Figure 9: Initialization of the progress bar dimensions.*
 
@@ -451,7 +451,7 @@ Enabling window resizing may affect the positioning and visibility of components
 
 The following ripple impact graph illustrates the predicted propagation of impact from the three SIS modification areas to the Level 1 and Level 2 candidate components.
 
-![Figure 17 - Ripple impact graph](./17-ripple-impact-graph.png)
+![Figure 17 - Ripple impact graph](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/17-ripple-impact-graph.png)
 
 *Figure 17: Ripple impact graph for the proposed resizable ImageJ main application window.*
 
@@ -534,13 +534,13 @@ An additional manual investigation was performed to examine the relationship bet
 
 Source code inspection revealed that `itemStateChanged(ItemEvent e)` calls `removeTools()` at lines 1518 and 1520 when the user selects Remove Custom Tools or Restore Startup Tools.
 
-![Figure 13 - Manual dependency trace](./13-manual-dependency-trace.png)
+![Figure 13 - Manual dependency trace](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/13-manual-dependency-trace.png)
 
 *Figure 13: The itemStateChanged() method calls removeTools() for custom tool management operations.*
 
 Further inspection identified that the `addItem(String name)` method registers the toolbar as an item listener through `item.addItemListener(this)` at line 1411.
 
-![Figure 14 - Event listener registration](./14-event-listener.png)
+![Figure 14 - Event listener registration](https://raw.githubusercontent.com/krup13/ImageJ-SME/assignment_shaif/docs/impact-analysis/24067901/14-event-listener.png)
 
 *Figure 14: Registration of the toolbar event listener through the addItem() method.*
 
