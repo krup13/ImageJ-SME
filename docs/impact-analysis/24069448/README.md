@@ -6,7 +6,8 @@
 ## Artefacts Stored in This Folder
 * Ripple-effect graph (Chapter 6 style, showing SIS -> Level 1 -> Level 2)
 * Screenshot 1: `ij/plugin/Options.java` (`run("misc")` and `miscOptions()`)
-* Screenshot 2: `ij/Menus.java` (`public static final int MAX_OPEN_RECENT_ITEMS = 15;` and `addOpenRecentSubMenu(Menu)`)
+* Screenshot 2: `ij/Menus.java` (`public static final int MAX_OPEN_RECENT_ITEMS = 15;`)
+* Screenshot 3: `ij/Menus.java` (`addOpenRecentSubMenu(Menu)`)
 
 ## Summary of Findings (Full Report in Pull Request Description)
 * **SIS:** `ij/plugin/Options.java` (`miscOptions()`) and `ij/Menus.java` (`MAX_OPEN_RECENT_ITEMS` and `addOpenRecentSubMenu(Menu)`)
