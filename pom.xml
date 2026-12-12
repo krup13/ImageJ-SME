@@ -96,8 +96,8 @@
 		<!-- HACK: Work around 'String index out of bounds' javadoc error. -->
 		<maven-javadoc-plugin.version>3.0.1</maven-javadoc-plugin.version>
 
-		<!-- TEMP: Until unit tests errors are all resolved. -->
-		<maven.test.skip>true</maven.test.skip>
+		<!-- Tests now run. Failures are reported but don't fail the build until Phase 1 is done. -->
+		<maven.test.failure.ignore>true</maven.test.failure.ignore>
 	</properties>
 
 	<dependencies>
