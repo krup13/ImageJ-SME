@@ -8,11 +8,68 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 |---|---|---|---|---:|---:|---:|
-| 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (`maven.test.skip=true`) | 0 | – | – |
+| 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
+| 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+
+## [2.0.0] – Enable unit tests in Maven build 
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/8  · **Author:** alysha
+
+### Changed
+- tests/ij/process/DataConstants.java: data path src/test/resources/data/ → tests/data/ (the folder that exists).
+- tests/ij/measure/CalibrationTools.java: field name units → unit (Calibration has no units field).
+- pom.xml: exclude ij/io/** from test compilation (TEMP; those tests need Bio-Formats, which the POM does not include).
+- pom.xml: compile tests as Java 8 (<release>8</release> on default-testCompile only). This avoids the For input string: "" crash caused by the empty maven.compiler.release. Main code stays Java 1.6.
+- pom.xml: maven.test.skip=true → maven.test.failure.ignore=true (tests run; failures are reported but don't fail the build).
+
+### Test results after merge
+Tests run: 1074, Failures: 75, Errors: 3, Skipped: 0 (JDK 11, Windows, mvn clean test)
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| Tests run | 0 | 1074 | +1074 |
+| Failures | – | 75 | |
+| Errors | – | 3 | |
+| Test files compiled | 0 of 85 | 49 of 85 | +49 |
+| Classes not compiled | all | ij/io (36 files) | |
+
+<details>
+<summary>Results per class (43 classes)</summary>
+
+| Test class | Tests run | Failures | Errors |
+|---|---:|---:|---:|
+| ij.ImagePlusTest | 123 | 12 | 0 |
+| ij.gui.ShapeRoiTest | 22 | 11 | 0 |
+| ij.gui.RoiTest | 52 | 9 | 0 |
+| ij.gui.LineTest | 16 | 7 | 0 |
+| ij.process.ImageProcessorTest | 181 | 7 | 0 |
+| ij.CompositeImageTest | 29 | 5 | 0 |
+| ij.VirtualStackTest | 22 | 4 | 0 |
+| ij.gui.PolygonRoiTest | 24 | 4 | 0 |
+| ij.process.ShortProcessorTest | 86 | 4 | 0 |
+| ij.measure.CurveFitterTest | 24 | 0 | 3 |
+| ij.measure.ResultsTableTest | 37 | 3 | 0 |
+| ij.ImageStackTest | 27 | 2 | 0 |
+| ij.gui.TextRoiTest | 12 | 2 | 0 |
+| ij.util.ToolsTest | 13 | 2 | 0 |
+| ij.LookUpTableTest | 8 | 1 | 0 |
+| ij.gui.OvalRoiTest | 9 | 1 | 0 |
+| ij.process.FloatProcessorTest | 81 | 1 | 0 |
+| 26 other classes | 308 | 0 | 0 |
+| **Total** | **1074** | **75** | **3** |
+
+</details>
+
+### Still open
+- ij/io tests excluded until Bio-Formats is added (only 25 of the 36 files actually need it).
+- Failures don't fail the build yet (maven.test.failure.ignore).
+- 3 errors in CurveFitterTest (ArrayIndexOutOfBoundsException).
+- ant run-tests runs 0 tests on Windows (build.xml L116 regex).
 
 ---
 
 ## [1.0.0] – 2022-03-23 – Starting point
 
-Commit `77506e47` ("Add a POM for Maven support", Curtis Rueden) added `maven.test.skip=true` with the comment `TEMP: Until unit tests errors are all resolved.` From then on, Maven and CI built ImageJ without compiling or running any test.
-
+Commit 77506e47 ("Add a POM for Maven support", Curtis Rueden) added maven.test.skip=true with the comment TEMP: Until unit tests errors are all resolved. From then on, Maven and CI built ImageJ without compiling or running any test.
