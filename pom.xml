@@ -169,6 +169,15 @@
 							<useIncrementalCompilation>true</useIncrementalCompilation>
 						</configuration>
 					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<configuration>
+							<!-- Tests only: compile as Java 8 (main code stays 1.6). Without a number here,
+							     the empty maven.compiler.release property makes maven-compiler-plugin 3.8.1
+							     crash in testCompile with: For input string: "" -->
+							<release>8</release>
+						</configuration>
+					</execution>
 				</executions>
 				<!-- defaults for compile and testCompile -->
 				<configuration>
