@@ -178,6 +178,10 @@
 					</jdkToolchain>
 					<source>1.6</source>
 					<target>1.6</target>
+					<!-- TEMP: ij/io tests need Bio-Formats; remove when the dependency is added -->
+					<testExcludes>
+						<testExclude>ij/io/**</testExclude>
+					</testExcludes>
 				</configuration>
 			</plugin>
 			<plugin>
