@@ -1,0 +1,291 @@
+tests/ij/process/ImageProcessorTest.java:883:   public void testGetMaxThreshold()
+tests/ij/process/ImageProcessorTest.java:886:           assertEquals( -808080.0, testColorProcessor.getMaxThreshold(), 0.0 );
+tests/ij/process/ImageProcessorTest.java:906:           assertEquals( 0.0, testBP.getMaxThreshold(), 0.0 );
+tests/ij/process/ImageProcessorTest.java:916:           assertEquals( -808080.0, testBP.getMaxThreshold(), 0.0 );
+tests/ij/process/ImageProcessorTest.java:1018:          ByteProcessor maskProcessor = ( ByteProcessor ) testColorProcessor.getMask();
+tests/ij/process/ImageProcessorTest.java:1025:  public void testGetMask()
+tests/ij/process/ImageProcessorTest.java:1033:          ImageProcessor refMask = testColorProcessor.getMask();
+tests/ij/process/ImageProcessorTest.java:1038:  public void testGetMaskArray()
+tests/ij/process/ImageProcessorTest.java:1046:          byte[]  refMask = testColorProcessor.getMaskArray();
+tests/ij/process/ShortProcessorTest.java:182:   public void testGetMax()
+tests/ij/process/ShortProcessorTest.java:185:           double testMax = testShortProcessor.getMax();
+tests/ij/process/ShortProcessorTest.java:207:           assertEquals( 255.0, testShortProcessor.getMax(), 0.0 );
+tests/ij/process/ShortProcessorTest.java:1013:          assertEquals( 0.0, refShortProcessor.getMax() , 0.0 );
+tests/ij/process/FloatProcessorTest.java:116:   public void testGetMax() {
+tests/ij/process/FloatProcessorTest.java:127:           assertEquals(max, floatProcessor.getMax(), 0.0);
+tests/ij/process/FloatProcessorTest.java:142:           assertEquals(max, floatProcessor.getMax(), 1.0);
+tests/ij/process/FloatProcessorTest.java:153:           double maxImage = floatProcessor.getMax();
+tests/ij/process/FloatProcessorTest.java:167:           assertEquals(maxImage, floatProcessor.getMax(), 0.0);
+tests/ij/process/FloatProcessorTest.java:180:           assertEquals(floatProcessor.getMaxThreshold(), 2.0, 0.0);
+tests/ij/process/FloatProcessorTest.java:878:        double max = refFloatProcessor.getMax();
+tests/ij/process/FloatProcessorTest.java:1274:        double max = refFloatProcessor.getMax();
+tests/ij/process/FloatProcessorTest.java:1796:        double testMax = refFloatProcessor.getMax();
+tests/ij/process/FloatProcessorTest.java:1821:        float max = (float) refFloatProcessor.getMax();
+tests/ij/process/FloatProcessorTest.java:1994:        double testMax = refFloatProcessor.getMax();
+tests/ij/ImagePlusTest.java:712:        public void testGetMask() {
+tests/ij/ImagePlusTest.java:720:                assertNull(ip.getMask());
+tests/ij/ImagePlusTest.java:727:                assertNull(ip.getMask());  // always should return null for rectangle roi's
+tests/ij/ImagePlusTest.java:735:                assertNotNull(ip.getMask());
+tests/ij/ImagePlusTest.java:738:                //assertEquals(region.getMask(),ip.getProcessor().getMask());
+tests/ij/ImagePlusTest.java:1818:               assertEquals(1,st.getProcessor(1).getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1820:               assertEquals(2,st.getProcessor(2).getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1824:               assertEquals(1,st.getProcessor(1).getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1826:               assertEquals(2,st.getProcessor(2).getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1832:               assertEquals(2.0,ip.ip.getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1838:               assertEquals(2.0,ip.ip.getMax(),Assert.DOUBLE_TOL);
+tests/ij/ImagePlusTest.java:1974:               assertNull(ip.getMask());
+tests/ij/ImagePlusTest.java:3183:               assertEquals(proc.getMax(),ip.getDisplayRangeMax(),Assert.DOUBLE_TOL);
+tests/ij/measure/ResultsTableTest.java:132:             int startPoint = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:137:             assertTrue(r.getMaxColumns()>startPoint);
+tests/ij/measure/ResultsTableTest.java:184:             startMax = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:186:             assertEquals(startMax*2,r.getMaxColumns());
+tests/ij/measure/ResultsTableTest.java:191:             startMax = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:645:             spaceToAllocate = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:651:             assertEquals(spaceToAllocate,r.getMaxColumns());
+tests/ij/measure/ResultsTableTest.java:653:             assertFalse(spaceToAllocate == r.getMaxColumns());
+tests/ij/measure/ResultsTableTest.java:695:             maxAllocated = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:871:             maxCols = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:880:             maxCols = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:889:             maxCols = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:977:             max = r.getMaxColumns();
+tests/ij/measure/ResultsTableTest.java:997:             assertEquals(max,r.getMaxColumns());
+tests/ij/measure/ResultsTableTest.java:1050:            for (int i = 0; i < r.getMaxColumns(); i++)
+tests/ij/measure/CurveFitterTest.java:712:      public void testSetAndGetMaxIterations() {
+tests/ij/measure/CurveFitterTest.java:717:              tmp = cf.getMaxIterations();
+tests/ij/measure/CurveFitterTest.java:719:              assertEquals(tmp+500,cf.getMaxIterations());
+tests/ij/measure/CurveFitterTest.java:760:      public void testGetMax() {
+tests/ij/measure/CurveFitterTest.java:767:                      assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:771:                      assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:776:              assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:780:              assertEquals(1,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:784:              assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:786:              // two maximums in list - getmax() returns the first one found when multiple positions are max
+tests/ij/measure/CurveFitterTest.java:788:              assertEquals(1,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:792:              assertEquals(3,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:796:              assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:800:              assertEquals(1,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:804:              assertEquals(2,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:808:              assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/measure/CurveFitterTest.java:812:              assertEquals(0,CurveFitter.getMax(tmp));
+tests/ij/LookUpTableTest.java:69:       public void testGetMapSize() {
+tests/ij/LookUpTableTest.java:72:               assertEquals(256,lut.getMapSize());
+tests/ij/LookUpTableTest.java:81:               assertEquals(16,lut.getMapSize());
+tests/ij/gui/ShapeRoiTest.java:256:             ImageProcessor mask = s.getMask();
+tests/ij/gui/ShapeRoiTest.java:263:     public void testGetMask() {
+tests/ij/gui/RoiTest.java:754:  public void testGetMask() {
+tests/ij/gui/RoiTest.java:759:          assertNull(roi.getMask());
+tests/ij/gui/RoiTest.java:763:          proc = roi.getMask();
+tests/ij/gui/RoiTest.java:769:          proc = roi.getMask();
+tests/ij/gui/PolygonRoiTest.java:215:   private void validateGetMask(Fit fit, int[] xs, int[] ys, int[] expectedNonZeroes)
+tests/ij/gui/PolygonRoiTest.java:220:           ImageProcessor proc = p.getMask();
+tests/ij/gui/PolygonRoiTest.java:677:   public void testGetMask() {
+tests/ij/gui/PolygonRoiTest.java:679:           validateGetMask(Fit.NONE, new int[]{1,5,3}, new int[]{1,1,3}, new int[]{1,2,3,6});
+tests/ij/gui/PolygonRoiTest.java:680:           validateGetMask(Fit.NONE, new int[]{1,2,4}, new int[]{1,7,3}, new int[]{0,3,4,6,7,8,10,13});
+tests/ij/gui/PolygonRoiTest.java:681:           validateGetMask(Fit.NONE, new int[]{6,12,5}, new int[]{13,10,7}, new int[]{0,7,8,9,10,14,15,16,17,18,19,22,23,24,25,26,29,30,31,36});
+tests/ij/gui/PolygonRoiTest.java:682:           validateGetMask(Fit.NONE, new int[]{1,4,4,1}, new int[]{1,1,4,4}, new int[]{0,1,2,3,4,5,6,7,8});
+tests/ij/gui/PolygonRoiTest.java:683:           validateGetMask(Fit.NONE, new int[]{1,4,7,3}, new int[]{1,2,4,2}, new int[]{1,9});
+tests/ij/gui/PolygonRoiTest.java:686:           //validateGetMask(Fit.SPLINE, new int[]{1,5,3}, new int[]{1,1,3}, new int[]{0,1,2,3,5});
+tests/ij/gui/PolygonRoiTest.java:687:           //validateGetMask(Fit.SPLINE, new int[]{1,2,4}, new int[]{1,7,3}, new int[]{0,1,3,4,5,7,8,10,13});
+tests/ij/gui/PolygonRoiTest.java:688:           //validateGetMask(Fit.SPLINE, new int[]{6,12,5}, new int[]{13,10,7}, new int[]{0,1,2,3,4,5,9,10,11,12,13,14,17,18,19,20,21,22,23,25,26,27,28,29,30,34,35});
+tests/ij/gui/PolygonRoiTest.java:689:           //validateGetMask(Fit.SPLINE, new int[]{1,4,4,1}, new int[]{1,1,4,4}, new int[]{0,1,2,3,4,5,6,7,8});
+tests/ij/gui/PolygonRoiTest.java:690:           //validateGetMask(Fit.SPLINE, new int[]{1,4,7,3}, new int[]{1,2,4,2}, new int[]{1,9});
+tests/ij/gui/OvalRoiTest.java:240:      public void testGetMask() {
+tests/ij/gui/OvalRoiTest.java:249:              proc = o.getMask();
+tests/ij/gui/OvalRoiTest.java:255:              proc = o.getMask();
+tests/ij/gui/OvalRoiTest.java:261:              proc = o.getMask();
+tests/ij/gui/OvalRoiTest.java:267:              proc = o.getMask();
+tests/ij/gui/OvalRoiTest.java:273:              proc = o.getMask();
+tests/ij/gui/OvalRoiTest.java:279:              proc = o.getMask();
+tests/ij/gui/PointRoiTest.java:86:      private void validateGetMask(Polygon poly)
+tests/ij/gui/PointRoiTest.java:89:              ImageProcessor proc = p.getMask();
+tests/ij/gui/PointRoiTest.java:218:     public void testGetMask() {
+tests/ij/gui/PointRoiTest.java:221:             //validateGetMask(new Polygon(new int[]{}, new int[]{}, 0));
+tests/ij/gui/PointRoiTest.java:224:             validateGetMask(new Polygon(new int[]{1}, new int[]{1}, 1));
+tests/ij/gui/PointRoiTest.java:227:             validateGetMask(new Polygon(new int[]{1,2,3}, new int[]{8,7,4}, 3));
+tests/ij/gui/PointRoiTest.java:230:             validateGetMask(tstPoly);
+tests/ij/gui/ProfilePlotTest.java:95:           assertEquals(2,p.getMax(),Assert.DOUBLE_TOL);
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ mvn test
+[INFO] Scanning for projects...
+[INFO] Loaded 24859 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for net.imagej:ij:jar:1.x-SNAPSHOT
+[WARNING] 'profiles.profile[javac].dependencies.dependency.scope' for com.sun:tools:jar declares usage of deprecated 'system' scope  @ line 222, column 13
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] ---------------------------< net.imagej:ij >----------------------------
+[INFO] Building ImageJ 1.x-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- enforcer:3.0.0:enforce (enforce-rules) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository snapshots (http://snapshots.maven.codehaus.org/maven2) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository snapshots.jboss.org (http://snapshots.jboss.org/maven2) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository oss.sonatype.org/jboss-snapshots (http://oss.sonatype.org/content/repositories/jboss-snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Adding ignore: module-info
+[INFO] Adding ignore: META-INF/versions/*/module-info
+[INFO] Adding ignore: com.esotericsoftware.kryo.*
+[INFO] Adding ignore: com.esotericsoftware.minlog.*
+[INFO] Adding ignore: com.esotericsoftware.reflectasm.*
+[INFO] Adding ignore: com.google.inject.*
+[INFO] Adding ignore: jnr.ffi.*
+[INFO] Adding ignore: org.apache.hadoop.yarn.*.package-info
+[INFO] Adding ignore: org.apache.spark.unused.UnusedStubClass
+[INFO] Adding ignore: org.hibernate.stat.ConcurrentStatisticsImpl
+[INFO] Adding ignore: org.jetbrains.kotlin.daemon.common.*
+[INFO] Adding ignore: org.junit.runner.Runner
+[INFO] Adding ignore: module-info
+[INFO] Adding ignore: module-info
+[INFO] 
+[INFO] --- build-helper:3.2.0:regex-property (sanitize-version) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No match to regex '^([0-9]+)\.([0-9]+)\.([0-9]+).*$' found in '1.x-SNAPSHOT'. The initial value '1.x-SNAPSHOT' is left as-is...
+[INFO] 
+[INFO] --- build-helper:3.2.0:regex-property (guess-package) @ ij ---
+[INFO] No match to regex '[^a-z0-9_.]+' found in 'net.imagej.ij'. The initial value 'net.imagej.ij' is left as-is...
+[INFO] 
+[INFO] --- buildnumber:1.4:create (default) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository maven.tmatesoft.com.snapshots (http://maven.tmatesoft.com/content/repositories/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] Executing: /bin/sh -c cd '/workspaces/ImageJ-SME' && 'git' 'rev-parse' '--verify' 'HEAD'
+[INFO] Working directory: /workspaces/ImageJ-SME
+[INFO] Storing buildNumber: a376e43fad41a7337f7f01433c9673ed376b40e6 at timestamp: 1797097632290
+[INFO] Storing buildScmBranch: assignment_Sadiya
+[INFO] 
+[INFO] --- scijava:2.1.0:set-rootdir (set-rootdir) @ ij ---
+[INFO] Setting rootdir: /workspaces/ImageJ-SME
+[INFO] 
+[INFO] --- jacoco:0.8.7:prepare-agent (jacoco-initialize) @ ij ---
+[INFO] argLine set to -javaagent:/home/codespace/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=/workspaces/ImageJ-SME/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ ij ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 2 resources
+[INFO] Copying 25 resources to macros
+[INFO] Copying 2 resources to ij/plugin
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ ij ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (complete-recompile) @ ij ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ ij ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ ij ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ ij ---
+[INFO] Tests are skipped.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.974 s
+[INFO] Finished at: 2026-12-12T17:47:14Z
+[INFO] ------------------------------------------------------------------------
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ grep -n -E "skipTests|maven.test.skip|skip" pom.xml
+100:            <maven.test.skip>true</maven.test.skip>
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ grep -Rni "open100Percent" tests
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ grep -Rni "AppearanceOptions" tests
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ grep -Rni "Magnification" tests
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ mvn -Dmaven.test.skip=false -DskipTests=false test
+[INFO] Scanning for projects...
+[INFO] Loaded 24859 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for net.imagej:ij:jar:1.x-SNAPSHOT
+[WARNING] 'profiles.profile[javac].dependencies.dependency.scope' for com.sun:tools:jar declares usage of deprecated 'system' scope  @ line 222, column 13
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] ---------------------------< net.imagej:ij >----------------------------
+[INFO] Building ImageJ 1.x-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- enforcer:3.0.0:enforce (enforce-rules) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository snapshots (http://snapshots.maven.codehaus.org/maven2) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository snapshots.jboss.org (http://snapshots.jboss.org/maven2) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository oss.sonatype.org/jboss-snapshots (http://oss.sonatype.org/content/repositories/jboss-snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Adding ignore: module-info
+[INFO] Adding ignore: META-INF/versions/*/module-info
+[INFO] Adding ignore: com.esotericsoftware.kryo.*
+[INFO] Adding ignore: com.esotericsoftware.minlog.*
+[INFO] Adding ignore: com.esotericsoftware.reflectasm.*
+[INFO] Adding ignore: com.google.inject.*
+[INFO] Adding ignore: jnr.ffi.*
+[INFO] Adding ignore: org.apache.hadoop.yarn.*.package-info
+[INFO] Adding ignore: org.apache.spark.unused.UnusedStubClass
+[INFO] Adding ignore: org.hibernate.stat.ConcurrentStatisticsImpl
+[INFO] Adding ignore: org.jetbrains.kotlin.daemon.common.*
+[INFO] Adding ignore: org.junit.runner.Runner
+[INFO] Adding ignore: module-info
+[INFO] Adding ignore: module-info
+[INFO] 
+[INFO] --- build-helper:3.2.0:regex-property (sanitize-version) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No match to regex '^([0-9]+)\.([0-9]+)\.([0-9]+).*$' found in '1.x-SNAPSHOT'. The initial value '1.x-SNAPSHOT' is left as-is...
+[INFO] 
+[INFO] --- build-helper:3.2.0:regex-property (guess-package) @ ij ---
+[INFO] No match to regex '[^a-z0-9_.]+' found in 'net.imagej.ij'. The initial value 'net.imagej.ij' is left as-is...
+[INFO] 
+[INFO] --- buildnumber:1.4:create (default) @ ij ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository maven.tmatesoft.com.snapshots (http://maven.tmatesoft.com/content/repositories/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] Executing: /bin/sh -c cd '/workspaces/ImageJ-SME' && 'git' 'rev-parse' '--verify' 'HEAD'
+[INFO] Working directory: /workspaces/ImageJ-SME
+[INFO] Storing buildNumber: a376e43fad41a7337f7f01433c9673ed376b40e6 at timestamp: 1797098357639
+[INFO] Storing buildScmBranch: assignment_Sadiya
+[INFO] 
+[INFO] --- scijava:2.1.0:set-rootdir (set-rootdir) @ ij ---
+[INFO] Setting rootdir: /workspaces/ImageJ-SME
+[INFO] 
+[INFO] --- jacoco:0.8.7:prepare-agent (jacoco-initialize) @ ij ---
+[INFO] argLine set to -javaagent:/home/codespace/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=/workspaces/ImageJ-SME/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ ij ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 2 resources
+[INFO] Copying 25 resources to macros
+[INFO] Copying 2 resources to ij/plugin
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ ij ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (complete-recompile) @ ij ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ ij ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory /workspaces/ImageJ-SME/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ ij ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.466 s
+[INFO] Finished at: 2026-12-12T17:59:19Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:testCompile (default-testCompile) on project ij: Execution default-testCompile of goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:testCompile failed: For input string: "" -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException
+@Sadiya03 ➜ /workspaces/ImageJ-SME (assignment_Sadiya) $ 
