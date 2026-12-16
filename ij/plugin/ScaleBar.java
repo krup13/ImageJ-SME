@@ -286,6 +286,26 @@ public class ScaleBar implements PlugIn {
 		return macroConfiguration();
 	}
 
+	/**
+	 * Removes from recorded "Scale Bar..." options the values that a macro
+	 * gets anyway when it leaves them out, so that the Recorder writes
+	 * shorter commands. The font size and bar thickness are only removed
+	 * when they equal the macro defaults from {@link #macroConfiguration()},
+	 * so a recorded macro gives the same result on a computer with other
+	 * scalebar.* preferences.
+	 */
+	public static String removeDefaultMacroOptions(String options) {
+		ScaleBarConfiguration defaults = macroConfiguration();
+		options = options.replace("thickness="+defaults.barThicknessInPixels+" ","");
+		options = options.replace("location=[Lower Right] ","");
+		options = options.replace("font="+defaults.fontSize+" ","");
+		options = options.replace("color=White ","");
+		options = options.replace("background=None ","");
+		if (options.contains("height=50")||options.contains("thickness="))
+			options = options.replace("horizontal ","");
+		return options;
+	}
+
 	/** Returns a whole-number preference, or 'defaultValue' if it is not set or not a number above 0. */
 	private static int positiveIntPref(String key, int defaultValue) {
 		double value = Prefs.get(key, (double)defaultValue);
