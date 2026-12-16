@@ -197,9 +197,10 @@ public class ImageJ extends Frame implements ActionListener,
 		setCursor(Cursor.getDefaultCursor()); // work-around for JDK 1.1.8 bug
 		if (mode!=NO_SHOW) {
 			if (IJ.isWindows()) try {setIcon();} catch(Exception e) {}
-			setResizable(false);
+			setResizable(mode==STANDALONE && applet==null && !embedded);
 			setAlwaysOnTop(Prefs.alwaysOnTop);
 			pack();
+			updateMinimumSize();
 			setLocation(loc.x, loc.y);
 			setVisible(true);
 			Dimension size = getSize();
@@ -908,11 +909,27 @@ public class ImageJ extends Frame implements ActionListener,
 	}
 	
 	public void resize() {
+		Dimension size = getSize();
+		int state = getExtendedState();
+		boolean maximizedHoriz = (state & Frame.MAXIMIZED_HORIZ)!=0;
+		boolean maximizedVert = (state & Frame.MAXIMIZED_VERT)!=0;
 		double scale = Prefs.getGuiScale();
 		toolbar.init();
 		statusLine.setFont(new Font("SansSerif", Font.PLAIN, (int)(13*scale)));
 		progressBar.init((int)(ProgressBar.WIDTH*scale), (int)(ProgressBar.HEIGHT*scale));
-		pack();
+		updateMinimumSize();
+		Dimension minimum = getMinimumSize();
+		int width = maximizedHoriz ? size.width : Math.max(size.width, minimum.width);
+		int height = maximizedVert ? size.height : Math.max(size.height, minimum.height);
+		if (width!=size.width || height!=size.height)
+			setSize(width, height);
+		validate();
+	}
+
+	/** Updates the minimum window size to fit the current component layout. */
+	public void updateMinimumSize() {
+		Dimension minimum = getLayout().minimumLayoutSize(this);
+		setMinimumSize(minimum);
 	}
 	
   /** Handles exceptions on the EDT. */

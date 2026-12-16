@@ -160,7 +160,11 @@ public class Toolbar extends Canvas implements MouseListener, MouseMotionListene
 			offset = OFFSET;
 		}
 		gapSize = GAP_SIZE;
-		ps = new Dimension(buttonWidth*NUM_BUTTONS-(buttonWidth-gapSize), buttonHeight);
+		ps = new Dimension(calculateToolbarWidth(buttonWidth, gapSize, nExtraTools), buttonHeight);
+	}
+
+	static int calculateToolbarWidth(int buttonWidth, int gapSize, int extraTools) {
+		return buttonWidth*NUM_BUTTONS-(buttonWidth-gapSize)+extraTools*buttonWidth;
 	}
 
 	void addPopupMenus() {
@@ -1581,9 +1585,20 @@ public class Toolbar extends Canvas implements MouseListener, MouseMotionListene
 			nExtraTools = 0;
 			names[getNumTools()-1] = name;
 			icons[getNumTools()-1] = icon;
-			ps = new Dimension(buttonWidth*NUM_BUTTONS-(BUTTON_WIDTH-gapSize)+nExtraTools*BUTTON_WIDTH, buttonHeight);
-			IJ.getInstance().pack();
+			ps = new Dimension(calculateToolbarWidth(buttonWidth, gapSize, nExtraTools), buttonHeight);
+			updateImageJWindow(false);
 		}
+	}
+
+	private void updateImageJWindow(boolean expandToFitToolbar) {
+		ImageJ ij = IJ.getInstance();
+		if (ij==null) return;
+		Dimension size = ij.getSize();
+		ij.updateMinimumSize();
+		Dimension minimum = ij.getMinimumSize();
+		if (expandToFitToolbar && size.width<minimum.width)
+			ij.setSize(minimum.width, size.height);
+		ij.validate();
 	}
 	
 	private void resetPrefs() {
@@ -1758,8 +1773,8 @@ public class Toolbar extends Canvas implements MouseListener, MouseMotionListene
 			icons[getNumTools()-1] = icons[getNumTools()-2];
 			names[getNumTools()-2] = null;
 			icons[getNumTools()-2] = null;
-			ps = new Dimension(buttonWidth*NUM_BUTTONS-(buttonWidth-gapSize)+nExtraTools*buttonWidth, buttonHeight);
-			IJ.getInstance().pack();
+			ps = new Dimension(calculateToolbarWidth(buttonWidth, gapSize, nExtraTools), buttonHeight);
+			updateImageJWindow(true);
 			tool = getNumTools()-2;
 		}
 		if (tool==-1) {
