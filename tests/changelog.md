@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
 | 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
@@ -20,6 +21,31 @@ Add a new entry **at the top** each time such a PR is merged.
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
 
 ---
+## [3.3.0] – Scale Bar: use saved preferences when run from a macro
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/19 · **Author:** alysha · **Issue:** https://github.com/imagej/ImageJ/issues/283 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/5
+
+### Changed
+- `ij/plugin/ScaleBar.java`: When a macro runs `run("Scale Bar...")`, Overlay, Bold Text, font size and bar thickness now come from the preferences `scalebar.useOverlay`, `scalebar.boldText`, `scalebar.fontSize` and `scalebar.thickness`. Before, a macro always turned Overlay and Bold off, so the bar was drawn into the image pixels. If a preference is not set, the old value is used, so existing macros behave the same. Values passed in the macro still win.
+- `ij/plugin/ScaleBar.java`: New preference `scalebar.macroPersistent`. When `true`, a macro reuses the values last chosen in the dialog during this ImageJ session, and saves its own.
+- `ij/plugin/frame/Recorder.java`: The Recorder used to leave out `thickness=4` and `font=14` from recorded Scale Bar commands. Now it only leaves them out when they equal the user's macro defaults, so a recorded macro gives the same result on any computer. The rule moved to `ScaleBar.removeDefaultMacroOptions()`.
+- `tests/ij/plugin/ScaleBarTest.java` (new): 16 tests for the built-in values, each preference, unusable preference values, `scalebar.macroPersistent` and the Recorder rule. There were no Scale Bar tests before.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.plugin.ScaleBarTest | 16 | 0 | 0 | 0 |
+
+Full suite (JDK 11, Windows, `mvn clean test`): 1095 tests, 31 failures, 0 errors, 8 skipped. Before this change, on the same machine: 1079 tests, 31 failures, 0 errors, 8 skipped. The 16 new tests all pass, and no other class changed.
+
+### Still open
+- Preferences are set by macro (`call("ij.Prefs.set", "scalebar.useOverlay", "true");`) or in `IJ_Prefs.txt`. There is no option for them in the dialog yet.
+- With preferences set, a macro that passes **no** parameters can give a different result on another computer. Macros that pass their parameters are not affected.
+- imagej/ImageJ#284 (scale bar settings stored in the image) touches the same code and is not included.
+
+---
+
 ## [3.1.0] – Improve FileInfo and FileOpener Tests
 
 **PR:** https://github.com/krup13/ImageJ-SME/pull/15 · **Author:** Sadiya03
