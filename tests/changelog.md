@@ -8,7 +8,8 @@ Add a new entry **at the top** each time such a PR is merged.
 ## Summary
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
-|---|---|---|---|---:|---:|---:|
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
 | 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
 | 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
