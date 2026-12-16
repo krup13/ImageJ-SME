@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 |---|---|---|---|---:|---:|---:|
+| 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1078 | 31 | 0 |
 | 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
 | 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
 | 2.3.0 | 14/12/2026 | #13 | CI: run unit tests on every pull request | 1078 | 43 | 0 |
@@ -18,6 +19,34 @@ Add a new entry **at the top** each time such a PR is merged.
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
 
 ---
+## [3.1.0] – Improve FileInfo and FileOpener Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/15 · **Author:** Sadiya03
+
+### Changed
+- `tests/ij/io/FileInfoTest.java`: Corrected the expected bytes-per-pixel value for `GRAY12_UNSIGNED` from 0 to 2.
+- `tests/ij/io/FileOpenerTest.java`: Corrected the slice-label assertion to retrieve the `Slice_Label` property using `getProp()` instead of `getProperty("Label")`.
+
+### Purpose
+- Improved the accuracy of the I/O unit tests by aligning expected values with the actual implementation.
+- Ensured that slice-label validation checks the correct image property.
+- No production source files were modified.
+
+### Test results
+
+**Targeted test classes on the PR branch (local JUnitCore execution):**
+
+| Test scope | Tests run | Failures | Errors |
+|---|---:|---:|---:|
+| Four assigned I/O test classes (combined) | 30 | 0 | 0 |
+
+**Full GitHub Actions test suite on PR #15:**
+
+Tests run: 1078, Failures: 31, Errors: 0, Skipped: 2.
+
+### Still open
+- The latest 3.0.0 changelog baseline recorded 29 full-suite failures, while PR #15 reported 31. This difference needs review before merging.
+- All four assigned I/O test classes passed locally with 30 tests and 0 failures.
 
 ## [3.0.0] – Resizable Main Window Improvement
 
