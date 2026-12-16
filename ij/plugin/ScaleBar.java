@@ -27,8 +27,11 @@ public class ScaleBar implements PlugIn {
 	static final String PREF_BOLD = "scalebar.boldText";
 	static final String PREF_FONT_SIZE = "scalebar.fontSize";
 	static final String PREF_THICKNESS = "scalebar.thickness";
+	// If true, macros reuse (and update) the values last chosen in this ImageJ session
+	static final String PREF_MACRO_PERSISTENT = "scalebar.macroPersistent";
 	
 	private static final ScaleBarConfiguration sConfig = new ScaleBarConfiguration();
+	private static boolean sConfigSaved; // true once sConfig holds values chosen by the user
 	private ScaleBarConfiguration config = new ScaleBarConfiguration(sConfig);
 
 	ImagePlus imp;
@@ -69,7 +72,7 @@ public class ScaleBar implements PlugIn {
 			restoreOverlayScaleBar();
 			return;
 		} else if (dialog.wasOKed()) {
-			if (!IJ.isMacro())
+			if (!IJ.isMacro() || Prefs.get(PREF_MACRO_PERSISTENT, false))
 				persistConfiguration();
 			updateScalebar(!config.labelAll);
 		} else				//user has pressed 'remove scale bar'
@@ -233,7 +236,7 @@ public class ScaleBar implements PlugIn {
 		if (currentROIExists)
 			config.location = locations[AT_SELECTION];
 		if (IJ.isMacro())
-			config = macroConfiguration();
+			config = macroStartConfiguration();
 		Calibration cal = imp.getCalibration();
 		if (config.showHorizontal && (config.hBarWidth <= 5*cal.pixelWidth || config.hBarWidth > cal.pixelWidth*imp.getWidth()) ||
 				config.showVertical && (config.vBarHeight <= 5*cal.pixelHeight || config.vBarHeight > cal.pixelHeight*imp.getHeight()) ||
@@ -271,6 +274,18 @@ public class ScaleBar implements PlugIn {
 		return macroConfig;
 	}
 
+	/**
+	 * Returns the configuration a macro starts from. If the preference
+	 * scalebar.macroPersistent is true and values have been chosen
+	 * earlier in this ImageJ session, those are reused; otherwise
+	 * {@link #macroConfiguration()} is used.
+	 */
+	static ScaleBarConfiguration macroStartConfiguration() {
+		if (Prefs.get(PREF_MACRO_PERSISTENT, false) && sConfigSaved)
+			return new ScaleBarConfiguration(sConfig);
+		return macroConfiguration();
+	}
+
 	/** Returns a whole-number preference, or 'defaultValue' if it is not set or not a number above 0. */
 	private static int positiveIntPref(String key, int defaultValue) {
 		double value = Prefs.get(key, (double)defaultValue);
@@ -285,7 +300,18 @@ public class ScaleBar implements PlugIn {
 	 * the dialog.
 	 */
 	void persistConfiguration() {
-		sConfig.updateFrom(config);
+		persistConfiguration(config);
+	}
+
+	static void persistConfiguration(ScaleBarConfiguration model) {
+		sConfig.updateFrom(model);
+		sConfigSaved = true;
+	}
+
+	/** Forgets the values persisted in this session (used by the unit tests). */
+	static void resetPersistedConfiguration() {
+		sConfig.updateFrom(new ScaleBarConfiguration());
+		sConfigSaved = false;
 	}
 	
 	/**
