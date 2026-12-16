@@ -22,6 +22,11 @@ public class ScaleBar implements PlugIn {
 	static final String[] bcolors = {"None","Black","White","Dark Gray","Gray","Light Gray","Yellow","Blue","Green","Red"};
 	static final String[] checkboxLabels = {"Horizontal", "Vertical", "Bold Text", "Hide Text", "Serif Font", "Overlay"};
 	final static String SCALE_BAR = "|SB|";
+	// Preferences (IJ_Prefs.txt) for the values a macro uses when it does not pass them
+	static final String PREF_OVERLAY = "scalebar.useOverlay";
+	static final String PREF_BOLD = "scalebar.boldText";
+	static final String PREF_FONT_SIZE = "scalebar.fontSize";
+	static final String PREF_THICKNESS = "scalebar.thickness";
 	
 	private static final ScaleBarConfiguration sConfig = new ScaleBarConfiguration();
 	private ScaleBarConfiguration config = new ScaleBarConfiguration(sConfig);
@@ -251,14 +256,25 @@ public class ScaleBar implements PlugIn {
 
 	/**
 	 * Returns the configuration a macro starts from when it runs
-	 * "Scale Bar...": the built-in values, but with Bold Text and
-	 * Overlay turned off.
+	 * "Scale Bar...". Overlay, Bold Text, font size and bar thickness
+	 * come from the user's preferences (scalebar.useOverlay,
+	 * scalebar.boldText, scalebar.fontSize, scalebar.thickness). Without
+	 * them, Overlay and Bold Text are off and the built-in values are
+	 * used, as in earlier versions. Values passed in the macro still win.
 	 */
 	static ScaleBarConfiguration macroConfiguration() {
 		ScaleBarConfiguration macroConfig = new ScaleBarConfiguration();
-		macroConfig.boldText = false;
-		macroConfig.useOverlay = false;
+		macroConfig.boldText = Prefs.get(PREF_BOLD, false);
+		macroConfig.useOverlay = Prefs.get(PREF_OVERLAY, false);
+		macroConfig.fontSize = positiveIntPref(PREF_FONT_SIZE, macroConfig.fontSize);
+		macroConfig.barThicknessInPixels = positiveIntPref(PREF_THICKNESS, macroConfig.barThicknessInPixels);
 		return macroConfig;
+	}
+
+	/** Returns a whole-number preference, or 'defaultValue' if it is not set or not a number above 0. */
+	private static int positiveIntPref(String key, int defaultValue) {
+		double value = Prefs.get(key, (double)defaultValue);
+		return value>=1 && value==(int)value ? (int)value : defaultValue;
 	}
 
 	/**
