@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 |---|---|---|---|---:|---:|---:|
-| - | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
+| 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
 | 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
 | 2.3.0 | 14/12/2026 | #13 | CI: run unit tests on every pull request | 1078 | 43 | 0 |
 | 2.2.0 | 14/12/2026 | #11 | Improve ROI, Line, and TextRoi Unit Tests | 1078 | 43 | 0 |
@@ -19,7 +19,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 ---
 
-## [Unreleased] – Resizable Main Window Improvement
+## [3.0.0] – Resizable Main Window Improvement
 
 ### Changed
 - `ij/ImageJ.java`: Enabled resizing and maximizing for the normal desktop ImageJ application. The minimum window dimensions are derived from the current component layout. GUI-scale changes preserve the current dimensions where possible and expand dimensions only when the updated minimum requires it.
