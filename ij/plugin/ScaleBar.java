@@ -227,11 +227,8 @@ public class ScaleBar implements PlugIn {
 		// been set in this ImageJ instance).
 		if (currentROIExists)
 			config.location = locations[AT_SELECTION];
-		if (IJ.isMacro()) {
-			config = new ScaleBarConfiguration();
-			config.boldText = false;
-			config.useOverlay = false;
-		}
+		if (IJ.isMacro())
+			config = macroConfiguration();
 		Calibration cal = imp.getCalibration();
 		if (config.showHorizontal && (config.hBarWidth <= 5*cal.pixelWidth || config.hBarWidth > cal.pixelWidth*imp.getWidth()) ||
 				config.showVertical && (config.vBarHeight <= 5*cal.pixelHeight || config.vBarHeight > cal.pixelHeight*imp.getHeight()) ||
@@ -250,6 +247,18 @@ public class ScaleBar implements PlugIn {
 		dialog.addDialogListener(dialogListener);
 		dialog.showDialog();
 		return dialog;
+	}
+
+	/**
+	 * Returns the configuration a macro starts from when it runs
+	 * "Scale Bar...": the built-in values, but with Bold Text and
+	 * Overlay turned off.
+	 */
+	static ScaleBarConfiguration macroConfiguration() {
+		ScaleBarConfiguration macroConfig = new ScaleBarConfiguration();
+		macroConfig.boldText = false;
+		macroConfig.useOverlay = false;
+		return macroConfig;
 	}
 
 	/**
