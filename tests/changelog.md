@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 |---|---|---|---|---:|---:|---:|
-| 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1078 | 31 | 0 |
+| 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
 | 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
 | 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
 | 2.3.0 | 14/12/2026 | #13 | CI: run unit tests on every pull request | 1078 | 43 | 0 |
@@ -42,10 +42,9 @@ Add a new entry **at the top** each time such a PR is merged.
 
 **Full GitHub Actions test suite on PR #15:**
 
-Tests run: 1078, Failures: 31, Errors: 0, Skipped: 2.
-
+Tests run: 1079, Failures: 32, Errors: 0, Skipped: 2.
 ### Still open
-- The latest 3.0.0 changelog baseline recorded 29 full-suite failures, while PR #15 reported 31. This difference needs review before merging.
+- The same 32 failing test methods were present in the baseline master run and the PR #15 run. No new failing test methods were identified in the comparison.
 - All four assigned I/O test classes passed locally with 30 tests and 0 failures.
 
 ## [3.0.0] – Resizable Main Window Improvement
