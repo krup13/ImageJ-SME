@@ -9,12 +9,37 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 |---|---|---|---|---:|---:|---:|
+| - | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
 | 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
 | 2.3.0 | 14/12/2026 | #13 | CI: run unit tests on every pull request | 1078 | 43 | 0 |
 | 2.2.0 | 14/12/2026 | #11 | Improve ROI, Line, and TextRoi Unit Tests | 1078 | 43 | 0 |
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+
+## [Unreleased] – Resizable Main Window Improvement
+
+### Changed
+- `ij/ImageJ.java`: Enabled resizing and maximizing for the normal desktop ImageJ application. The minimum window dimensions are derived from the current component layout. GUI-scale changes preserve the current dimensions where possible and expand dimensions only when the updated minimum requires it.
+- `ij/gui/Toolbar.java`: The window expands when additional custom tools require more toolbar width. Removing custom tools recalculates the toolbar dimensions without shrinking the user's window.
+- `tests/ij/gui/ToolbarTest.java`: Added coverage for toolbar width calculations at different GUI scales.
+
+### Test results
+- Production compilation: 356 source files compiled successfully (JDK 11, `--release 8`).
+- Test compilation: 49 source files compiled successfully.
+- `ToolbarTest` and `ProgressBarTest`: 10 passed, 0 failed, 0 skipped.
+- Broader headless suite: 1,077 tests, 29 failures; `tests/ij/io` was excluded because Bio-Formats dependencies were unavailable. The same 29 failing test names occurred on the original base commit.
+- `git diff --check`: passed.
+
+### Manual verification
+- Resized and maximized the window.
+- Checked the resizable workspace with a sample image open.
+- Added custom toolbar tools successfully.
+- Removed custom toolbar tools without shrinking the window.
+- Confirmed automatic window expansion when additional toolbar space was required.
+- Confirmed minimum window size enforcement.
 
 ---
 
