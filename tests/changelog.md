@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.3.0 | 17/12/2026 | #? | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
+| 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
 | 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
@@ -23,7 +23,7 @@ Add a new entry **at the top** each time such a PR is merged.
 ---
 ## [3.3.0] – Scale Bar: use saved preferences when run from a macro
 
-**PR:** _add link_ · **Author:** alysha · **Issue:** https://github.com/imagej/ImageJ/issues/283 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/5
+**PR:** https://github.com/krup13/ImageJ-SME/pull/19 · **Author:** alysha · **Issue:** https://github.com/imagej/ImageJ/issues/283 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/5
 
 ### Changed
 - `ij/plugin/ScaleBar.java`: When a macro runs `run("Scale Bar...")`, Overlay, Bold Text, font size and bar thickness now come from the preferences `scalebar.useOverlay`, `scalebar.boldText`, `scalebar.fontSize` and `scalebar.thickness`. Before, a macro always turned Overlay and Bold off, so the bar was drawn into the image pixels. If a preference is not set, the old value is used, so existing macros behave the same. Values passed in the macro still win.
