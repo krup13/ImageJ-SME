@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.4.0 | 17/12/2026 | #PR | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | TBD | TBD | TBD |
+| 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | TBD | TBD | TBD |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
@@ -24,10 +24,10 @@ Add a new entry **at the top** each time such a PR is merged.
 ---
 ## [3.4.0] – Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests
 
-**PR:** https://github.com/krup13/ImageJ-SME/pull/PR · **Author:** Aysheh04
+**PR:** https://github.com/krup13/ImageJ-SME/pull/20 · **Author:** Aysheh04
 
 ### Changed
-- `tests/ij/process/ImageProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt`. Since ImageJ 1.54q19 (upstream commit 8360e9a8) these operations round the result instead of truncating it (e.g. max 221 → 222). Removed the `newPixels == true` check from `testResetThreshold`, because `resetThreshold()` stopped setting `newPixels` in ImageJ 1.52e9 (upstream commit a750ce0e).
+- `tests/ij/process/ImageProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt`. Since ImageJ 1.54q19 (upstream commit 8360e9a8) these operations round the result instead of truncating it (e.g. max 221 → 222). Removed the `newPixels == true` check from `testResetThreshold`, because `resetThreshold()` stopped setting `newPixels` in ImageJ 1.52e9 (upstream commit a750ce0e). `testSetThreshold` and `testSetBinaryThreshold` now set `Prefs.blackBackground` to false and restore it afterwards: the result depends on that global setting, which is true in the full Maven run (ImageJ default), so these two tests failed in CI but passed when the class ran on its own.
 - `tests/ij/process/ShortProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt` for the same rounding change. Ignored `testCreate8BitImage` because of the bug below.
 - `tests/ij/process/FloatProcessorTest.java`: `testCreate8BitImage` now computes its reference 8-bit values in double precision, like `FloatProcessor.create8BitImage()` has done since ImageJ 1.52e16 (upstream commit 6ff4c119). The old float calculation rounded some boundary pixels differently (127 instead of 128).
 - `tests/ij/util/ToolsTest.java`: `getMinMax()` of an empty or all-NaN array is now expected to return `{NaN, NaN}`, the behaviour since ImageJ 1.53o6 (upstream commit de70414d). Added one case per test checking that NaN values are skipped.
@@ -45,7 +45,7 @@ Add a new entry **at the top** each time such a PR is merged.
 | ij.util.ToolsTest | 13 | 0 | 0 | 0 |
 | **Total** | **361** | **0** | **0** | **1** |
 
-Before this change the same four classes had 13 failures (local JUnitCore run, JDK 22, Windows). Full suite on this branch (GitHub Actions, JDK 11): TBD tests, TBD failures, TBD errors, TBD skipped.
+Before this change the same four classes had 15 failures in CI (13 also locally). Local JUnitCore run (JDK 22, Windows) checked with `Prefs.blackBackground` both true and false. Full suite on this branch (GitHub Actions, JDK 11): TBD tests, TBD failures, TBD errors, TBD skipped.
 
 ### Still open
 - The `ShortProcessor.create8BitImage()` bug above should be reported upstream or fixed in a separate PR.

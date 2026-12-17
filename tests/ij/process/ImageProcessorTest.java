@@ -701,31 +701,39 @@ public class ImageProcessorTest
 	public void testSetThreshold()
 	{
 		//RED_LUT, BLACK_AND_WHITE_LUT, OVER_UNDER_LUT or NO_LUT_UPDATE
-		ColorProcessor testColorProcessor = new ColorProcessor(width, height, getRefImageArray() );
-		ByteProcessor testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
+		// The result depends on Prefs.blackBackground, which is true in a full Maven run (ImageJ default)
+		// but false when this class runs alone, so fix it to false here and restore it afterwards.
+		boolean savedBlackBackground = ij.Prefs.blackBackground;
+		ij.Prefs.blackBackground = false;
+		try {
+			ColorProcessor testColorProcessor = new ColorProcessor(width, height, getRefImageArray() );
+			ByteProcessor testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
 
-		testByteProcessor.setThreshold( 12, 200, ImageProcessor.RED_LUT );
-		assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
-		assertEquals( -1, testByteProcessor.rLUT2[198], 0.0 );
+			testByteProcessor.setThreshold( 12, 200, ImageProcessor.RED_LUT );
+			assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
+			assertEquals( -1, testByteProcessor.rLUT2[198], 0.0 );
 
-		testByteProcessor = (ByteProcessor) ( testColorProcessor.convertToByte( false) ) ;
-		testByteProcessor.setThreshold( 12, 200, ImageProcessor.BLACK_AND_WHITE_LUT );
-		assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
-		assertEquals( 0, testByteProcessor.rLUT2[198], 0.0 );
-		assertEquals( 0,  testByteProcessor.gLUT1[0], 0.0 );
-		assertEquals( 0, testByteProcessor.gLUT2[198], 0.0 );
-		assertEquals( 0,  testByteProcessor.bLUT1[0], 0.0 );
-		assertEquals( 0, testByteProcessor.bLUT2[198], 0.0 );
+			testByteProcessor = (ByteProcessor) ( testColorProcessor.convertToByte( false) ) ;
+			testByteProcessor.setThreshold( 12, 200, ImageProcessor.BLACK_AND_WHITE_LUT );
+			assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
+			assertEquals( 0, testByteProcessor.rLUT2[198], 0.0 );
+			assertEquals( 0,  testByteProcessor.gLUT1[0], 0.0 );
+			assertEquals( 0, testByteProcessor.gLUT2[198], 0.0 );
+			assertEquals( 0,  testByteProcessor.bLUT1[0], 0.0 );
+			assertEquals( 0, testByteProcessor.bLUT2[198], 0.0 );
 
-		testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
-		testByteProcessor.setThreshold( 128, 130, ImageProcessor.OVER_UNDER_LUT );
-		assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
-		assertEquals( 0, testByteProcessor.rLUT2[198], 0.0 );
-		assertEquals( 0,  testByteProcessor.gLUT1[0], 0.0 );
-		assertEquals( -1, testByteProcessor.gLUT2[198], 0.0 );
+			testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
+			testByteProcessor.setThreshold( 128, 130, ImageProcessor.OVER_UNDER_LUT );
+			assertEquals( 0,  testByteProcessor.rLUT1[0], 0.0 );
+			assertEquals( 0, testByteProcessor.rLUT2[198], 0.0 );
+			assertEquals( 0,  testByteProcessor.gLUT1[0], 0.0 );
+			assertEquals( -1, testByteProcessor.gLUT2[198], 0.0 );
 
-		testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
-		testByteProcessor.setThreshold( 12, 200, ImageProcessor.NO_LUT_UPDATE );
+			testByteProcessor = (ByteProcessor) testColorProcessor.convertToByte(false);
+			testByteProcessor.setThreshold( 12, 200, ImageProcessor.NO_LUT_UPDATE );
+		} finally {
+			ij.Prefs.blackBackground = savedBlackBackground;
+		}
 	}
 
 
@@ -900,11 +908,19 @@ public class ImageProcessorTest
 	@Test
 	public void testSetBinaryThreshold()
 	{
-		ColorProcessor testColorProcessor = new ColorProcessor(width, height, getRefImageArray() );
-		ByteProcessor testBP = ( ByteProcessor ) testColorProcessor.convertToByte(false);
-		testBP.setBinaryThreshold();
-		assertEquals( 0.0, testBP.getMinThreshold(), 0.0 );
-		assertEquals( 0.0, testBP.getMaxThreshold(), 0.0 );
+		// The result depends on Prefs.blackBackground, which is true in a full Maven run (ImageJ default)
+		// but false when this class runs alone, so fix it to false here and restore it afterwards.
+		boolean savedBlackBackground = ij.Prefs.blackBackground;
+		ij.Prefs.blackBackground = false;
+		try {
+			ColorProcessor testColorProcessor = new ColorProcessor(width, height, getRefImageArray() );
+			ByteProcessor testBP = ( ByteProcessor ) testColorProcessor.convertToByte(false);
+			testBP.setBinaryThreshold();
+			assertEquals( 0.0, testBP.getMinThreshold(), 0.0 );
+			assertEquals( 0.0, testBP.getMaxThreshold(), 0.0 );
+		} finally {
+			ij.Prefs.blackBackground = savedBlackBackground;
+		}
 	}
 
 	@Test
