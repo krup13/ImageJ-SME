@@ -867,7 +867,8 @@ public class ImageProcessorTest
 		assertEquals( null, testColorProcessor.rLUT2 );
 		assertEquals( ImageProcessor.NO_THRESHOLD, testColorProcessor.minThreshold, 0.0 );
 		assertEquals( false, testColorProcessor.inversionTested );
-		assertEquals( true, testColorProcessor.newPixels );
+		// Removed the check that newPixels is true: since ImageJ 1.52e9 (upstream commit a750ce0e)
+		// resetThreshold() no longer sets newPixels or clears source.
 		assertEquals( null, testColorProcessor.source );
 
 	}
@@ -1781,7 +1782,8 @@ public class ImageProcessorTest
 		ColorProcessor testColorProcessor = new ColorProcessor( width, height, getRefImageArray() );
 		testColorProcessor.gamma( 19.99 );
 
-		testImageStats( testColorProcessor, "stats[count=64000, mean=2.522265625, min=0.0, max=183.0] 112.1317265002847 51.83257461714362 160.0 100.0");
+		// Expected values updated: since ImageJ 1.54q19 (upstream commit 8360e9a8) exp, log, gamma and sqrt round the result instead of truncating it.
+		testImageStats( testColorProcessor, "stats[count=64000, mean=2.56978125, min=0.0, max=183.0] 112.18237383982071 51.86816263502488 160.0 100.0");
 	}
 
 	@Test
@@ -1790,7 +1792,8 @@ public class ImageProcessorTest
 		ColorProcessor testColorProcessor = new ColorProcessor( width, height, getRefImageArray() );
 		testColorProcessor.log();
 
-		testImageStats( testColorProcessor, "stats[count=64000, mean=161.185109375, min=0.0, max=253.0] 158.27323000046908 88.12311447568864 160.0 100.0");
+		// Expected values updated: since ImageJ 1.54q19 (upstream commit 8360e9a8) exp, log, gamma and sqrt round the result instead of truncating it.
+		testImageStats( testColorProcessor, "stats[count=64000, mean=161.623421875, min=0.0, max=254.0] 158.27531566724014 88.15611724625782 160.0 100.0");
 	}
 
 	@Test
@@ -1799,7 +1802,8 @@ public class ImageProcessorTest
 		ColorProcessor testColorProcessor = new ColorProcessor( width, height, getRefImageArray() );
 		testColorProcessor.exp();
 
-		testImageStats( testColorProcessor, "stats[count=64000, mean=17.521890625, min=1.0, max=221.0] 129.39503045122964 60.711569477324005 160.0 100.0");
+		// Expected values updated: since ImageJ 1.54q19 (upstream commit 8360e9a8) exp, log, gamma and sqrt round the result instead of truncating it.
+		testImageStats( testColorProcessor, "stats[count=64000, mean=17.87378125, min=1.0, max=222.0] 130.00913049155673 61.19301233436427 160.0 100.0");
 	}
 
 	@Test
@@ -1816,7 +1820,8 @@ public class ImageProcessorTest
 		ColorProcessor testColorProcessor = new ColorProcessor( width, height, getRefImageArray() );
 		testColorProcessor.sqrt();
 
-		testImageStats( testColorProcessor, "stats[count=64000, mean=6.825234375, min=0.0, max=15.0] 154.6467428375634 81.38245385185688 160.0 100.0");
+		// Expected values updated: since ImageJ 1.54q19 (upstream commit 8360e9a8) exp, log, gamma and sqrt round the result instead of truncating it.
+		testImageStats( testColorProcessor, "stats[count=64000, mean=7.228296875, min=0.0, max=16.0] 154.95745759176236 82.15874802886987 160.0 100.0");
 	}
 
 	@Test
