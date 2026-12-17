@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | TBD | TBD | TBD |
+| 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
@@ -45,7 +45,7 @@ Add a new entry **at the top** each time such a PR is merged.
 | ij.util.ToolsTest | 13 | 0 | 0 | 0 |
 | **Total** | **361** | **0** | **0** | **1** |
 
-Before this change the same four classes had 15 failures in CI (13 also locally). Local JUnitCore run (JDK 22, Windows) checked with `Prefs.blackBackground` both true and false. Full suite on this branch (GitHub Actions, JDK 11): TBD tests, TBD failures, TBD errors, TBD skipped.
+Before this change the same four classes had 15 failures in CI (13 also locally). Local JUnitCore run (JDK 22, Windows) checked with `Prefs.blackBackground` both true and false. Full suite on this branch (GitHub Actions, JDK 11): 1095 tests, 17 failures, 0 errors, 9 skipped (down from 31 failures on master). None of the 17 remaining failures are in the four classes above.
 
 ### Still open
 - The `ShortProcessor.create8BitImage()` bug above should be reported upstream or fixed in a separate PR.
