@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.5.0 | 22/12/2026 | #21 | Z-binning: option to keep leftover slices (imagej/ImageJ#38) | 1104 | 17 | 0 |
 | 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
@@ -20,6 +21,27 @@ Add a new entry **at the top** each time such a PR is merged.
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.5.0] – Z-binning: option to keep leftover slices
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/21 · **Author:** izzatulfilzah122 · **Issue:** https://github.com/imagej/ImageJ/issues/38 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/12
+
+### Changed
+- `ij/plugin/Binner.java`: Image > Transform > Bin has a new checkbox, "Keep leftover slices" (stacks only, off by default). Before, a stack whose slice count was not divisible by the Z shrink factor lost its last slices (11 slices with Z=3 gave 3). With the option ticked, the leftover slices are binned into one extra slice with the chosen method (11 slices with Z=3 gives 4). With the option off the result is the same as before. Hyperstack slice and frame counts round up when the option is on.
+- `tests/ij/plugin/BinnerTest.java` (new): 9 tests for the default, the option on and off, the average, sum, max and min of the last slice, an evenly divisible stack, a stack with fewer slices than the factor, and X/Y binning together with the option. There were no Binner tests before.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.plugin.BinnerTest | 9 | 0 | 0 | 0 |
+
+Full suite on this branch (GitHub Actions, JDK 11, `mvn clean test`): 1104 tests, 17 failures, 0 errors, 9 skipped. Before this change (master with 3.4.0): 1095 tests, 17 failures, 0 errors, 9 skipped. The 9 new tests all pass.
+
+### Still open
+- The extra slice is binned from the leftover slices only, so with Sum its values are lower than the other slices, and the Z calibration (`pixelDepth`) is not exact for it.
+- Median Z-binning still falls back to Average (existing behaviour).
 
 ---
 ## [3.4.0] – Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests
