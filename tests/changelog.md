@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
 | 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
 | 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
@@ -19,6 +20,35 @@ Add a new entry **at the top** each time such a PR is merged.
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.4.0] – Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/20 · **Author:** Aysheh04
+
+### Changed
+- `tests/ij/process/ImageProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt`. Since ImageJ 1.54q19 (upstream commit 8360e9a8) these operations round the result instead of truncating it (e.g. max 221 → 222). Removed the `newPixels == true` check from `testResetThreshold`, because `resetThreshold()` stopped setting `newPixels` in ImageJ 1.52e9 (upstream commit a750ce0e). `testSetThreshold` and `testSetBinaryThreshold` now set `Prefs.blackBackground` to false and restore it afterwards: the result depends on that global setting, which is true in the full Maven run (ImageJ default), so these two tests failed in CI but passed when the class ran on its own.
+- `tests/ij/process/ShortProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt` for the same rounding change. Ignored `testCreate8BitImage` because of the bug below.
+- `tests/ij/process/FloatProcessorTest.java`: `testCreate8BitImage` now computes its reference 8-bit values in double precision, like `FloatProcessor.create8BitImage()` has done since ImageJ 1.52e16 (upstream commit 6ff4c119). The old float calculation rounded some boundary pixels differently (127 instead of 128).
+- `tests/ij/util/ToolsTest.java`: `getMinMax()` of an empty or all-NaN array is now expected to return `{NaN, NaN}`, the behaviour since ImageJ 1.53o6 (upstream commit de70414d). Added one case per test checking that NaN values are skipped.
+
+### Bug found (not fixed, ij/ unchanged)
+- `ShortProcessor.create8BitImage()` scales by `256/(max-min)` instead of `256/(max-min+1)` since ImageJ 1.54u10 (upstream commit 888e13d3). A 16-bit image with values 0–255 and display range 0–255 is shown with values 128–254 shifted up by one (128 → 129); 127 of 256 grey levels change, while the same data as a 32-bit image changes none. With the previous `ShortProcessor` the original test passes. Test: `testCreate8BitImage` (@Ignore).
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.process.ImageProcessorTest | 181 | 0 | 0 | 0 |
+| ij.process.ShortProcessorTest | 86 | 0 | 0 | 1 |
+| ij.process.FloatProcessorTest | 81 | 0 | 0 | 0 |
+| ij.util.ToolsTest | 13 | 0 | 0 | 0 |
+| **Total** | **361** | **0** | **0** | **1** |
+
+Before this change the same four classes had 15 failures in CI (13 also locally). Local JUnitCore run (JDK 22, Windows) checked with `Prefs.blackBackground` both true and false. Full suite on this branch (GitHub Actions, JDK 11): 1095 tests, 17 failures, 0 errors, 9 skipped (down from 31 failures on master). None of the 17 remaining failures are in the four classes above.
+
+### Still open
+- The `ShortProcessor.create8BitImage()` bug above should be reported upstream or fixed in a separate PR.
 
 ---
 ## [3.3.0] – Scale Bar: use saved preferences when run from a macro
