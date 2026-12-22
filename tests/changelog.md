@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.6.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
 | 3.5.0 | 22/12/2026 | #21 | Z-binning: option to keep leftover slices (imagej/ImageJ#38) | 1104 | 17 | 0 |
 | 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
@@ -21,6 +22,28 @@ Add a new entry **at the top** each time such a PR is merged.
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.6.0] – Export and import preferences
+
+**Author:** Khaira Nafisa · **Impact analysis:** docs/impact-analysis/s2197634/PR_DESC.md
+
+### Changed
+- `ij/Prefs.java`: New `exportPreferences()` and `importPreferences()`. After an import, `savePreferences()` no longer overwrites the imported `IJ_Prefs.txt` when ImageJ quits.
+- `ij/plugin/Options.java`, `IJ_Props.txt`: New commands **Edit > Options > Export Preferences...** and **Import Preferences...**.
+- `tests/ij/PrefsTest.java` (new): 7 tests for export, import, rejected files, saving on quit and reset after import. They use a temporary preferences folder.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.PrefsTest | 7 | 0 | 0 | 0 |
+
+Full suite on this branch (JDK 11, Windows, `mvn -B clean test`): 1111 tests, 16 failures, 0 errors, 9 skipped. The failures are in `OvalRoiTest` (1), `PolygonRoiTest` (4) and `ShapeRoiTest` (11), which this change does not touch. The 7 new tests all pass.
+
+### Still open
+- The imported settings take effect only after a restart, and changes made after an import are not saved on quit.
+- An exported file contains paths from the computer it was made on, such as recent files.
 
 ---
 ## [3.5.0] – Z-binning: option to keep leftover slices

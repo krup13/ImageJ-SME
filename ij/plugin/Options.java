@@ -27,6 +27,10 @@ public class Options implements PlugIn {
 			{dicom(); return;}
 		else if (arg.equals("reset"))
 			{reset(); return;}
+		else if (arg.equals("export"))
+			{exportPreferences(); return;}
+		else if (arg.equals("import"))
+			{importPreferences(); return;}
 	}
 				
 	// Miscellaneous Options
@@ -258,6 +262,35 @@ public class Options implements PlugIn {
 	private void reset() {
 		if (IJ.showMessageWithCancel("Reset Preferences", "Preferences will be reset when ImageJ restarts."))
 			Prefs.resetPreferences();
+	}
+
+	// Save the current preferences to a file chosen by the user
+	private void exportPreferences() {
+		SaveDialog sd = new SaveDialog("Export Preferences", "IJ_Prefs", ".txt");
+		String name = sd.getFileName();
+		if (name==null)
+			return;
+		String path = sd.getDirectory()+name;
+		try {
+			Prefs.exportPreferences(path);
+			IJ.showStatus("Preferences exported to "+path);
+		} catch (Exception e) {
+			IJ.error("Export Preferences", "Unable to export preferences to\n"+path+"\n \n"+e.getMessage());
+		}
+	}
+
+	// Replace IJ_Prefs.txt with a file chosen by the user
+	private void importPreferences() {
+		OpenDialog od = new OpenDialog("Import Preferences");
+		String path = od.getPath();
+		if (path==null)
+			return;
+		try {
+			Prefs.importPreferences(path);
+			IJ.showMessage("Import Preferences", "Preferences imported.\nRestart ImageJ to use them.");
+		} catch (Exception e) {
+			IJ.error("Import Preferences", "Unable to import preferences from\n"+path+"\n \n"+e.getMessage());
+		}
 	}
 
 } // class Options
