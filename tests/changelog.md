@@ -1,0 +1,321 @@
+
+# Unit tests: change log
+
+This file records every pull request that changes the unit tests or how they are built and run.
+Add a new entry **at the top** each time such a PR is merged.
+
+
+## Summary
+
+| Version | Date | PR | Title | Tests run | Failures | Errors |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
+| 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
+| 3.2.0 | 17/12/2026 | #18 | Update ShapeRoiTest, OvalRoiTest, and PolygonRoiTest | 1079 | 31 | 0 |
+| 3.1.0 | 17/12/2026 | #15 | Improve FileInfo and FileOpener Tests | 1079 | 32 | 0 |
+| 3.0.0 | 16/12/2026 | - | Enable resizable main ImageJ window | 1077 | 29 | 0 |
+| 2.4.0 | 15/12/2026 | #14 | Fix ImagePlus, ImageStack and LookUpTable Unit Tests | 1078 | 30 | 0 |
+| 2.3.0 | 14/12/2026 | #13 | CI: run unit tests on every pull request | 1078 | 43 | 0 |
+| 2.2.0 | 14/12/2026 | #11 | Improve ROI, Line, and TextRoi Unit Tests | 1078 | 43 | 0 |
+| 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
+| 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
+| 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.4.0] – Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/20 · **Author:** Aysheh04
+
+### Changed
+- `tests/ij/process/ImageProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt`. Since ImageJ 1.54q19 (upstream commit 8360e9a8) these operations round the result instead of truncating it (e.g. max 221 → 222). Removed the `newPixels == true` check from `testResetThreshold`, because `resetThreshold()` stopped setting `newPixels` in ImageJ 1.52e9 (upstream commit a750ce0e). `testSetThreshold` and `testSetBinaryThreshold` now set `Prefs.blackBackground` to false and restore it afterwards: the result depends on that global setting, which is true in the full Maven run (ImageJ default), so these two tests failed in CI but passed when the class ran on its own.
+- `tests/ij/process/ShortProcessorTest.java`: Updated the expected statistics in `testExp`, `testLog`, `testGamma` and `testSqrt` for the same rounding change. Ignored `testCreate8BitImage` because of the bug below.
+- `tests/ij/process/FloatProcessorTest.java`: `testCreate8BitImage` now computes its reference 8-bit values in double precision, like `FloatProcessor.create8BitImage()` has done since ImageJ 1.52e16 (upstream commit 6ff4c119). The old float calculation rounded some boundary pixels differently (127 instead of 128).
+- `tests/ij/util/ToolsTest.java`: `getMinMax()` of an empty or all-NaN array is now expected to return `{NaN, NaN}`, the behaviour since ImageJ 1.53o6 (upstream commit de70414d). Added one case per test checking that NaN values are skipped.
+
+### Bug found (not fixed, ij/ unchanged)
+- `ShortProcessor.create8BitImage()` scales by `256/(max-min)` instead of `256/(max-min+1)` since ImageJ 1.54u10 (upstream commit 888e13d3). A 16-bit image with values 0–255 and display range 0–255 is shown with values 128–254 shifted up by one (128 → 129); 127 of 256 grey levels change, while the same data as a 32-bit image changes none. With the previous `ShortProcessor` the original test passes. Test: `testCreate8BitImage` (@Ignore).
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.process.ImageProcessorTest | 181 | 0 | 0 | 0 |
+| ij.process.ShortProcessorTest | 86 | 0 | 0 | 1 |
+| ij.process.FloatProcessorTest | 81 | 0 | 0 | 0 |
+| ij.util.ToolsTest | 13 | 0 | 0 | 0 |
+| **Total** | **361** | **0** | **0** | **1** |
+
+Before this change the same four classes had 15 failures in CI (13 also locally). Local JUnitCore run (JDK 22, Windows) checked with `Prefs.blackBackground` both true and false. Full suite on this branch (GitHub Actions, JDK 11): 1095 tests, 17 failures, 0 errors, 9 skipped (down from 31 failures on master). None of the 17 remaining failures are in the four classes above.
+
+### Still open
+- The `ShortProcessor.create8BitImage()` bug above should be reported upstream or fixed in a separate PR.
+
+---
+## [3.3.0] – Scale Bar: use saved preferences when run from a macro
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/19 · **Author:** alysha · **Issue:** https://github.com/imagej/ImageJ/issues/283 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/5
+
+### Changed
+- `ij/plugin/ScaleBar.java`: When a macro runs `run("Scale Bar...")`, Overlay, Bold Text, font size and bar thickness now come from the preferences `scalebar.useOverlay`, `scalebar.boldText`, `scalebar.fontSize` and `scalebar.thickness`. Before, a macro always turned Overlay and Bold off, so the bar was drawn into the image pixels. If a preference is not set, the old value is used, so existing macros behave the same. Values passed in the macro still win.
+- `ij/plugin/ScaleBar.java`: New preference `scalebar.macroPersistent`. When `true`, a macro reuses the values last chosen in the dialog during this ImageJ session, and saves its own.
+- `ij/plugin/frame/Recorder.java`: The Recorder used to leave out `thickness=4` and `font=14` from recorded Scale Bar commands. Now it only leaves them out when they equal the user's macro defaults, so a recorded macro gives the same result on any computer. The rule moved to `ScaleBar.removeDefaultMacroOptions()`.
+- `tests/ij/plugin/ScaleBarTest.java` (new): 16 tests for the built-in values, each preference, unusable preference values, `scalebar.macroPersistent` and the Recorder rule. There were no Scale Bar tests before.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.plugin.ScaleBarTest | 16 | 0 | 0 | 0 |
+
+Full suite (JDK 11, Windows, `mvn clean test`): 1095 tests, 31 failures, 0 errors, 8 skipped. Before this change, on the same machine: 1079 tests, 31 failures, 0 errors, 8 skipped. The 16 new tests all pass, and no other class changed.
+
+### Still open
+- Preferences are set by macro (`call("ij.Prefs.set", "scalebar.useOverlay", "true");`) or in `IJ_Prefs.txt`. There is no option for them in the dialog yet.
+- With preferences set, a macro that passes **no** parameters can give a different result on another computer. Macros that pass their parameters are not affected.
+- imagej/ImageJ#284 (scale bar settings stored in the image) touches the same code and is not included.
+
+---
+
+## [3.1.0] – Improve FileInfo and FileOpener Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/15 · **Author:** Sadiya03
+
+### Changed
+- `tests/ij/io/FileInfoTest.java`: Corrected the expected bytes-per-pixel value for `GRAY12_UNSIGNED` from 0 to 2.
+- `tests/ij/io/FileOpenerTest.java`: Corrected the slice-label assertion to retrieve the `Slice_Label` property using `getProp()` instead of `getProperty("Label")`.
+
+### Purpose
+- Improved the accuracy of the I/O unit tests by aligning expected values with the actual implementation.
+- Ensured that slice-label validation checks the correct image property.
+- No production source files were modified.
+
+### Test results
+
+**Targeted test classes on the PR branch (local JUnitCore execution):**
+
+| Test scope | Tests run | Failures | Errors |
+|---|---:|---:|---:|
+| Four assigned I/O test classes (combined) | 30 | 0 | 0 |
+
+**Full GitHub Actions test suite on PR #15:**
+
+Tests run: 1079, Failures: 32, Errors: 0, Skipped: 2.
+### Still open
+- The same 32 failing test methods were present in the baseline master run and the PR #15 run. No new failing test methods were identified in the comparison.
+- All four assigned I/O test classes passed locally with 30 tests and 0 failures.
+
+## [3.0.0] – Resizable Main Window Improvement
+
+### Changed
+- `ij/ImageJ.java`: Enabled resizing and maximizing for the normal desktop ImageJ application. The minimum window dimensions are derived from the current component layout. GUI-scale changes preserve the current dimensions where possible and expand dimensions only when the updated minimum requires it.
+- `ij/gui/Toolbar.java`: The window expands when additional custom tools require more toolbar width. Removing custom tools recalculates the toolbar dimensions without shrinking the user's window.
+- `tests/ij/gui/ToolbarTest.java`: Added coverage for toolbar width calculations at different GUI scales.
+
+### Test results
+- Production compilation: 356 source files compiled successfully (JDK 11, `--release 8`).
+- Test compilation: 49 source files compiled successfully.
+- `ToolbarTest` and `ProgressBarTest`: 10 passed, 0 failed, 0 skipped.
+- Broader headless suite: 1,077 tests, 29 failures; `tests/ij/io` was excluded because Bio-Formats dependencies were unavailable. The same 29 failing test names occurred on the original base commit.
+- `git diff --check`: passed.
+
+### Manual verification
+- Resized and maximized the window.
+- Checked the resizable workspace with a sample image open.
+- Added custom toolbar tools successfully.
+- Removed custom toolbar tools without shrinking the window.
+- Confirmed automatic window expansion when additional toolbar space was required.
+- Confirmed minimum window size enforcement.
+
+---
+
+## [2.4.0] – Fix ImagePlus, ImageStack and LookUpTable Unit Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/14 · **Author:** izzatulfilzah122
+
+### Changed
+- tests/ij/ImagePlusTest.java: Updated locking, short title, image type, histogram and overlay expectations. The image listener test now waits for the notification. Ignored testSetDisplayRangeDoubleDouble because of the bug below.
+- tests/ij/ImageStackTest.java: Smaller slices are now expected to be padded, and invalid slice numbers to return null.
+- tests/ij/LookUpTableTest.java: Updated expected pixels for the colour bar, now drawn inside a border.
+
+### Bug found (not fixed, ij/ unchanged)
+- ImagePlus.setDisplayRange(min, Double.MAX_VALUE) on an 8-bit image sets the maximum to -1. ByteProcessor.setMinAndMax rounds the value and casts it to int, which overflows. Test: testSetDisplayRangeDoubleDouble (@Ignore).
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.ImagePlusTest | 123 | 0 | 0 | 1 |
+| ij.ImageStackTest | 27 | 0 | 0 | 0 |
+| ij.LookUpTableTest | 8 | 0 | 0 | 0 |
+| **Total** | **158** | **0** | **0** | **1** |
+
+Full suite on this branch (JDK 11, macOS and Windows): 1078 tests, 30 failures, 0 errors, 2 skipped.
+
+---
+
+## [2.3.0] – CI: run unit tests on every pull request
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/13  · **Author:** Khaira Nafisa
+
+> **Notice for all members:** from now on, every pull request will show **1 red check** ("JUnit Test Report ❌").
+> This is expected: it comes from the tests that are still failing, not from your PR. It does **not** block merging.
+> The number of failing tests in that check should go down as each test task is merged, until it reaches 0 and the check turns green.
+> Before merging, compare the failure count with the latest entry here: it should not go up.
+
+### Added
+- .github/workflows/tests.yml: new GitHub Actions workflow that runs the unit tests (`mvn -B clean test`, JDK 11, Ubuntu, with a virtual screen via `xvfb-run`) on every pull request, on pushes to master, and on manual start.
+- The workflow posts a JUnit Test Report on each PR (Checks tab) with the number of tests run, passed, failed and skipped, and a note on each failing test.
+- The raw test reports (target/surefire-reports) are uploaded as a downloadable artifact called surefire-reports.
+
+### Not changed
+- No tests or ImageJ code were changed. build.yml (the release workflow) is unchanged.
+
+### Test results after merge
+Tests run: 1078, Failures: 43, Errors: 0, Skipped: 1 (JDK 11, Ubuntu, GitHub Actions)
+
+| | Before (#11) | After | Change |
+|---|---:|---:|---:|
+| Tests run | 1078 | 1078 | 0 |
+| Failures | 43 | 43 | 0 |
+| Errors | 0 | 0 | 0 |
+
+- No change in results: this PR only adds the CI workflow and does not change any tests.
+
+### Still open
+- 43 failures remain in other test classes (see the JUnit Test Report on any PR, or the list in [2.2.0] below).
+
+---
+
+## [2.2.0] – Improve ROI, Line, and TextRoi Unit Tests
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/11 · **Author:** uhhshaif
+
+### Changed
+- tests/ij/gui/RoiTest.java: Expanded Feret-value assertions to check the documented values and maximum- and minimum-diameter endpoint coordinates. Added convex-hull point-set checks and improved restoration of shared ROI and ImageJ state. Added a calibration-related test for FeretX and FeretY, which remains ignored because the current implementation returns pixel coordinates instead of calibrated coordinates.
+- tests/ij/gui/LineTest.java: Strengthened line-bound, polygon, pixel and length assertions. Added zero-length and reversed-endpoint tests. Improved restoration of shared ImageJ and line settings after tests.
+- tests/ij/gui/TextRoiTest.java: Improved text-bound and font/antialiasing assertions. Added setText() tests for empty and multiline text. Improved restoration of shared font settings after tests.
+
+### Test results
+
+**Targeted test classes on the PR branch:**
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.gui.RoiTest | 53 | 0 | 0 | 1 |
+| ij.gui.LineTest | 18 | 0 | 0 | 0 |
+| ij.gui.TextRoiTest | 13 | 0 | 0 | 0 |
+| **Total** | **84** | **0** | **0** | **1** |
+
+**Full GitHub Actions test suite:**
+
+Tests run: 1078, Failures: 43, Errors: 0, Skipped: 1.
+
+Maven reported BUILD SUCCESS because the project is configured with maven.test.failure.ignore=true. This means the build can succeed even when some tests fail.
+
+The 43 reported failures occurred in other test classes:
+
+| Test class | Failures |
+|---|---:|
+| ij.ImagePlusTest | 12 |
+| ij.gui.ShapeRoiTest | 11 |
+| ij.process.ImageProcessorTest | 5 |
+| ij.process.ShortProcessorTest | 4 |
+| ij.gui.PolygonRoiTest | 4 |
+| ij.util.ToolsTest | 2 |
+| ij.ImageStackTest | 2 |
+| ij.process.FloatProcessorTest | 1 |
+| ij.gui.OvalRoiTest | 1 |
+| ij.LookUpTableTest | 1 |
+| **Total** | **43** |
+
+### Still open
+- The calibration-related Feret test remains ignored until Roi.getFeretValues() is corrected to return calibrated FeretX and FeretY coordinates as specified in its documentation.
+- The 43 failures reported by the full CI suite remain unresolved. Their causes have not been investigated as part of this change.
+- No production source code or official pom.xml changes were made in this PR.
+
+---
+
+## [2.1.0] – Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/9 · **Author:** Oi Zhen Hau
+
+### Changed
+- tests/ij/measure/CurveFitterTest.java (3 errors fixed): Made the input and output lists the same length.
+- tests/ij/VirtualStackTest.java (4 failures fixed): Updated the expected labels, folder path and result of deleting from an empty stack.
+- tests/ij/measure/ResultsTableTest.java (3 failures fixed): Updated the expected results for adding a value, rounding 4.5 and opening files.
+- tests/ij/CompositeImageTest.java (5 failures fixed): Updated the channel limit from 7 to 8, and created the image directly because no window is open.
+
+### Test results after merge
+Tests run: 1074, Failures: 63, Errors: 0, Skipped: 0 (JDK 11, Windows, mvn clean test)
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| Tests run | 1074 | 1074 | 0 |
+| Failures | 75 | 63 | -12 |
+| Errors | 3 | 0 | -3 |
+
+### Still open
+- 63 failures remain in other test classes.
+
+---
+
+## [2.0.0] – Enable unit tests in Maven build
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/8 · **Author:** alysha
+
+### Changed
+- tests/ij/process/DataConstants.java: data path src/test/resources/data/ → tests/data/ (the folder that exists).
+- tests/ij/measure/CalibrationTools.java: field name units → unit (Calibration has no units field).
+- pom.xml: exclude ij/io/** from test compilation (TEMP; those tests need Bio-Formats, which the POM does not include).
+- pom.xml: compile tests as Java 8 (<release>8</release> on default-testCompile only). This avoids the For input string: "" crash caused by the empty maven.compiler.release. Main code stays Java 1.6.
+- pom.xml: maven.test.skip=true → maven.test.failure.ignore=true (tests run; failures are reported but don't fail the build).
+
+### Test results after merge
+Tests run: 1074, Failures: 75, Errors: 3, Skipped: 0 (JDK 11, Windows, mvn clean test)
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| Tests run | 0 | 1074 | +1074 |
+| Failures | – | 75 | |
+| Errors | – | 3 | |
+| Test files compiled | 0 of 85 | 49 of 85 | +49 |
+| Classes not compiled | all | ij/io (36 files) | |
+
+<details>
+<summary>Results per class (43 classes)</summary>
+
+| Test class | Tests run | Failures | Errors |
+|---|---:|---:|---:|
+| ij.ImagePlusTest | 123 | 12 | 0 |
+| ij.gui.ShapeRoiTest | 22 | 11 | 0 |
+| ij.gui.RoiTest | 52 | 9 | 0 |
+| ij.gui.LineTest | 16 | 7 | 0 |
+| ij.process.ImageProcessorTest | 181 | 7 | 0 |
+| ij.CompositeImageTest | 29 | 5 | 0 |
+| ij.VirtualStackTest | 22 | 4 | 0 |
+| ij.gui.PolygonRoiTest | 24 | 4 | 0 |
+| ij.process.ShortProcessorTest | 86 | 4 | 0 |
+| ij.measure.CurveFitterTest | 24 | 0 | 3 |
+| ij.measure.ResultsTableTest | 37 | 3 | 0 |
+| ij.ImageStackTest | 27 | 2 | 0 |
+| ij.gui.TextRoiTest | 12 | 2 | 0 |
+| ij.util.ToolsTest | 13 | 2 | 0 |
+| ij.LookUpTableTest | 8 | 1 | 0 |
+| ij.gui.OvalRoiTest | 9 | 1 | 0 |
+| ij.process.FloatProcessorTest | 81 | 1 | 0 |
+| 26 other classes | 308 | 0 | 0 |
+| **Total** | **1074** | **75** | **3** |
+
+</details>
+
+### Still open
+- ij/io tests excluded until Bio-Formats is added (only 25 of the 36 files actually need it).
+- Failures don't fail the build yet (maven.test.failure.ignore).
+- 3 errors in CurveFitterTest (ArrayIndexOutOfBoundsException).
+- ant run-tests runs 0 tests on Windows (build.xml L116 regex).
+
+---
+
+## [1.0.0] – 2022-03-23 – Starting point
+
+Commit 77506e47 ("Add a POM for Maven support", Curtis Rueden) added maven.test.skip=true with the comment TEMP: Until unit tests errors are all resolved. From then on, Maven and CI built ImageJ without compiling or running any test.
