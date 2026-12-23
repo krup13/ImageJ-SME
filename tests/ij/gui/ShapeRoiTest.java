@@ -1,5 +1,5 @@
 package ij.gui;
-
+import org.junit.Ignore;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -188,7 +188,7 @@ public class ShapeRoiTest {
 		cloneTest(new Roi(-14,-101,-1000,-2000));
 		cloneTest(new Line(90,7,-5,106));
 	}
-
+@Ignore ("Needs graphics context")
 	@Test
 	public void testDraw() {
 		// can't test - needs a graphics context
@@ -590,7 +590,7 @@ public class ShapeRoiTest {
 		// cubic line
 		shapeAsArrayTest(new float[]{PathIterator.SEG_MOVETO,0,0,PathIterator.SEG_CUBICTO,3,0,0,3,2,2,PathIterator.SEG_CLOSE});
 	}
-
+@Ignore ("Needs graphics context")
 	@Test
 	public void testDrawRoiBrush() {
 		// note - can't test : does gui ops on a Graphics context

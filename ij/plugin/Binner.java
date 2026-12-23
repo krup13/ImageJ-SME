@@ -19,6 +19,7 @@ public class Binner implements PlugIn {
 	private static String[] methods = {"Average", "Median", "Min", "Max", "Sum"};
 	private int xshrink=2, yshrink=2, zshrink=1;
 	private int method = AVERAGE;
+	private boolean keepLeftover = false;
 	private float maxValue;
 
 	public void run(String arg) {
@@ -35,6 +36,15 @@ public class Binner implements PlugIn {
 		imp.setCalibration(imp2.getCalibration());
 		if (zshrink>1)
 			imp.setSlice(1);
+	}
+
+	/** Same as shrink(imp, xshrink, yshrink, zshrink, method), but if keepLeftover is true
+	 * and the number of slices is not divisible by zshrink, the leftover slices
+	 * are binned into one extra slice instead of being discarded. */
+	public ImagePlus shrink(ImagePlus imp, int xshrink, int yshrink, int zshrink, int method, boolean keepLeftover) {
+		this.keepLeftover = keepLeftover;
+		this.method = method;	// shrinkZ() reads the field, which run() sets from the dialog
+		return shrink(imp, xshrink, yshrink, zshrink, method);
 	}
 
 	public ImagePlus shrink(ImagePlus imp, int xshrink, int yshrink, int zshrink, int method) {
@@ -79,8 +89,8 @@ public class Binner implements PlugIn {
 					}
 					ImagePlus img = RGBStackMerge.mergeChannels(images, false);
 					stack2 = img.getStack();
-					if (slices>1) slices /= zshrink;
-					if (frames>1) frames /= zshrink;
+					if (slices>1) slices = binnedSize(slices, zshrink);
+					if (frames>1) frames = binnedSize(frames, zshrink);
 				}
 			} else
 				stack2 = shrinkZ(stack2, zshrink);
@@ -106,10 +116,30 @@ public class Binner implements PlugIn {
 		return imp2;
 	}
 	
+	private int binnedSize(int n, int zshrink) {
+		return keepLeftover ? (n+zshrink-1)/zshrink : n/zshrink;
+	}
+
+	private ImageStack subStack(ImageStack stack, int first, int last) {
+		ImageStack stack2 = new ImageStack(stack.getWidth(), stack.getHeight(), stack.getColorModel());
+		for (int z=first; z<=last; z++)
+			stack2.addSlice(stack.getSliceLabel(z), stack.getProcessor(z));
+		return stack2;
+	}
+
 	private ImageStack shrinkZ(ImageStack stack, int zshrink) {
 		int w = stack.getWidth();
 		int h = stack.getHeight();
 		int d = stack.size();
+		int leftover = d%zshrink;
+		if (keepLeftover && leftover>0) {
+			// bin the full groups as usual, then bin the leftover slices into one extra slice
+			ImageStack result = d>leftover ? shrinkZ(subStack(stack, 1, d-leftover), zshrink)
+				: new ImageStack(w, h, stack.getColorModel());
+			ImageStack last = shrinkZ(subStack(stack, d-leftover+1, d), leftover);
+			result.addSlice(last.getProcessor(1));
+			return result;
+		}
 		int d2 = d/zshrink;
 		ImageStack stack2 = new ImageStack (w, h, stack.getColorModel());
 		for (int z=1; z<=d2; z++)
@@ -264,6 +294,8 @@ public class Binner implements PlugIn {
 		if (method>methods.length)
 			method = 0;
 		gd.addChoice ("Bin Method: ", methods, methods[method]);
+		if (stack)
+			gd.addCheckbox("Keep leftover slices", keepLeftover);
 		if (imp.getStackSize()==1) {
 			gd.setInsets(5, 0, 0);
 			gd.addMessage("This command supports Undo", null, Color.darkGray);
@@ -276,6 +308,8 @@ public class Binner implements PlugIn {
 		if (stack)
 			zshrink = (int) gd.getNextNumber();
 		method = gd.getNextChoiceIndex();
+		if (stack)
+			keepLeftover = gd.getNextBoolean();
 		return true;
 	}
 

@@ -1,5 +1,5 @@
 package ij.gui;
-
+import org.junit.Ignore;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -388,7 +388,7 @@ public class PolygonRoiTest {
 		validateCons2(new Polygon(new int[]{1,2,3},new int[]{4,5,6},3),Roi.FREEROI);
 		validateCons2(new Polygon(new int[]{1,2,3,4},new int[]{7,5,3,1},4),Roi.POLYGON);
 	}
-
+@Ignore ("Req active ImageCanvas/GUI")
 	@Test
 	public void testPolygonRoiIntIntImagePlus() {
 		// note - can't test this method. its expecting an active imagecanvas (gui) to run without crashing
@@ -517,7 +517,7 @@ public class PolygonRoiTest {
 		validateClone(new int[]{1,2,3},new int[]{8,4,7},Roi.POLYGON);
 		validateClone(new int[]{4,7,-2,11},new int[]{8,32,13,15},Roi.FREEROI);
 	}
-
+@Ignore ("GUI oriented test")
 	@Test
 	public void testDraw() {
 		// note - can't test : gui oriented
