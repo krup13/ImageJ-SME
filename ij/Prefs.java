@@ -213,6 +213,7 @@ public class Prefs {
 	static int threads;
 	static int transparentIndex = -1;
 	private static boolean resetPreferences;
+	private static boolean importPending; // imported file must not be overwritten
 	private static double guiScale = 1.0;
 	private static Properties locKeys = new Properties();
 	private static String propertiesPath; // location of custom IJ_Props.txt
@@ -492,45 +493,15 @@ public class Prefs {
 		String path = null;
 		commandLineMacro = false;
 		try {
-			Properties prefs = new Properties();
-			String dir = OpenDialog.getDefaultDirectory();
-			if (dir!=null)
-				prefs.put(DIR_IMAGE, dir);
-			prefs.put(ROICOLOR, Tools.c2hex(Roi.getColor()));
-			prefs.put(SHOW_ALL_COLOR, Tools.c2hex(ImageCanvas.getShowAllColor()));
-			prefs.put(FCOLOR, Tools.c2hex(Toolbar.getForegroundColor()));
-			prefs.put(BCOLOR, Tools.c2hex(Toolbar.getBackgroundColor()));
-			prefs.put(JPEG, Integer.toString(FileSaver.getJpegQuality()));
-			prefs.put(FPS, Double.toString(Animator.getFrameRate()));
-			prefs.put(DIV_BY_ZERO_VALUE, Double.toString(FloatBlitter.divideByZeroValue));
-			prefs.put(NOISE_SD, Double.toString(Filters.getSD()));
-			if (threads>1) prefs.put(THREADS, Integer.toString(threads));
-			if (IJ.isMacOSX()) useJFileChooser = false;
-			if (!IJ.isLinux()) dialogCancelButtonOnRight = false;
-			saveOptions(prefs);
-			savePluginPrefs(prefs);
-			ImageJ ij = IJ.getInstance();
-			if (ij!=null)
-				ij.savePreferences(prefs);
-			Menus.savePreferences(prefs);
-			ParticleAnalyzer.savePreferences(prefs);
-			Analyzer.savePreferences(prefs);
-			ImportDialog.savePreferences(prefs);
-			PlotWindow.savePreferences(prefs);
-			NewImage.savePreferences(prefs);
-			String prefsDir = getPrefsDir();
-			path = prefsDir+separator+PREFS_NAME;
-			if (prefsDir.endsWith(".imagej")) {
-				File f = new File(prefsDir);
-				if (!f.exists()) f.mkdir(); // create .imagej directory
-			}
+			Properties prefs = collectPreferences();
+			path = getPrefsFilePath();
 			if (resetPreferences) {
 				File f = new File(path);
 				if (!f.exists())
 					IJ.error("Edit>Options>Reset", "Unable to reset preferences. File not found at\n"+path);
 				boolean rtn = f.delete();
 				resetPreferences = false;
-			} else
+			} else if (!importPending)
 				savePrefs(prefs, path);
 		} catch (Throwable t) {
 			String msg = t.getMessage();
@@ -541,6 +512,77 @@ public class Prefs {
 				IJ.wait(delay);
 			} catch (Throwable t2) {}
 		}
+	}
+
+	/** Returns the current settings in the form they are saved in. */
+	private static Properties collectPreferences() {
+		Properties prefs = new Properties();
+		String dir = OpenDialog.getDefaultDirectory();
+		if (dir!=null)
+			prefs.put(DIR_IMAGE, dir);
+		prefs.put(ROICOLOR, Tools.c2hex(Roi.getColor()));
+		prefs.put(SHOW_ALL_COLOR, Tools.c2hex(ImageCanvas.getShowAllColor()));
+		prefs.put(FCOLOR, Tools.c2hex(Toolbar.getForegroundColor()));
+		prefs.put(BCOLOR, Tools.c2hex(Toolbar.getBackgroundColor()));
+		prefs.put(JPEG, Integer.toString(FileSaver.getJpegQuality()));
+		prefs.put(FPS, Double.toString(Animator.getFrameRate()));
+		prefs.put(DIV_BY_ZERO_VALUE, Double.toString(FloatBlitter.divideByZeroValue));
+		prefs.put(NOISE_SD, Double.toString(Filters.getSD()));
+		if (threads>1) prefs.put(THREADS, Integer.toString(threads));
+		if (IJ.isMacOSX()) useJFileChooser = false;
+		if (!IJ.isLinux()) dialogCancelButtonOnRight = false;
+		saveOptions(prefs);
+		savePluginPrefs(prefs);
+		ImageJ ij = IJ.getInstance();
+		if (ij!=null)
+			ij.savePreferences(prefs);
+		Menus.savePreferences(prefs);
+		ParticleAnalyzer.savePreferences(prefs);
+		Analyzer.savePreferences(prefs);
+		ImportDialog.savePreferences(prefs);
+		PlotWindow.savePreferences(prefs);
+		NewImage.savePreferences(prefs);
+		return prefs;
+	}
+
+	/** Returns the path of IJ_Prefs.txt, creating the .imagej directory if needed. */
+	private static String getPrefsFilePath() {
+		String prefsDir = getPrefsDir();
+		if (prefsDir.endsWith(".imagej")) {
+			File f = new File(prefsDir);
+			if (!f.exists()) f.mkdir(); // create .imagej directory
+		}
+		return prefsDir+separator+PREFS_NAME;
+	}
+
+	/** Writes the current settings to the file at <code>path</code>. */
+	public static void exportPreferences(String path) throws IOException {
+		savePrefs(collectPreferences(), path);
+	}
+
+	/** Replaces IJ_Prefs.txt with the preferences file at <code>path</code>.
+		The imported settings take effect when ImageJ is restarted, so
+		savePreferences() does not overwrite the file in the meantime.
+		Throws an IOException, and changes nothing, if the file cannot
+		be read or is not an ImageJ preferences file. */
+	public static void importPreferences(String path) throws IOException {
+		Properties prefs = new Properties();
+		InputStream is = new BufferedInputStream(new FileInputStream(path));
+		try {
+			prefs.load(is);
+		} finally {
+			is.close();
+		}
+		if (prefs.getProperty(OPTIONS)==null)
+			throw new IOException("Not an ImageJ preferences file");
+		savePrefs(prefs, getPrefsFilePath());
+		resetPreferences = false;
+		importPending = true;
+	}
+
+	/** Lets savePreferences() write again. Used by the unit tests. */
+	static void clearImportPending() {
+		importPending = false;
 	}
 
 	/** Delete the preferences file when ImageJ quits. */
