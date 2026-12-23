@@ -38,6 +38,7 @@ public class Options implements PlugIn {
 		String key = IJ.isMacintosh()?"command":"control";
 		GenericDialog gd = new GenericDialog("Miscellaneous Options");
 		gd.addStringField("Divide by zero value:", ""+FloatBlitter.divideByZeroValue, 10);
+		gd.addNumericField("Open Recent items (1-100):", Menus.getMaxOpenRecentItems(), 0);
 		gd.addCheckbox("Use pointer cursor", Prefs.usePointerCursor);
 		gd.addCheckbox("Hide \"Process Stack?\" dialog", IJ.hideProcessStackDialog);
 		gd.addCheckbox("Require "+key+" key for shortcuts", Prefs.requireControlKey);
@@ -72,7 +73,11 @@ public class Options implements PlugIn {
 			if (f!=null)
 				FloatBlitter.divideByZeroValue = f.floatValue();
 		}
-		IJ.register(FloatBlitter.class); 
+		IJ.register(FloatBlitter.class);
+
+		int recentMax = (int)gd.getNextNumber();
+		if (!gd.invalidNumber())
+			Menus.setMaxOpenRecentItems(recentMax);
 			
 		Prefs.usePointerCursor = gd.getNextBoolean();
 		IJ.hideProcessStackDialog = gd.getNextBoolean();

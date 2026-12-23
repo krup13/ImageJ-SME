@@ -9,7 +9,8 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.6.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
+| 3.7.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
+| 3.6.0 | 23/12/2026 | #22 | Open Recent: let users choose how many files are listed | 1111 | 17 | 0 |
 | 3.5.0 | 22/12/2026 | #21 | Z-binning: option to keep leftover slices (imagej/ImageJ#38) | 1104 | 17 | 0 |
 | 3.4.0 | 17/12/2026 | #20 | Fix ImageProcessor, ShortProcessor, FloatProcessor and Tools Unit Tests | 1095 | 17 | 0 |
 | 3.3.0 | 17/12/2026 | #19 | Scale Bar: use saved preferences when run from a macro (imagej/ImageJ#283) | 1095 | 31 | 0 |
@@ -24,7 +25,7 @@ Add a new entry **at the top** each time such a PR is merged.
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
 
 ---
-## [3.6.0] – Export and import preferences
+## [3.7.0] – Export and import preferences
 
 **Author:** Khaira Nafisa · **Impact analysis:** docs/impact-analysis/s2197634/PR_DESC.md
 
@@ -44,6 +45,30 @@ Full suite on this branch (JDK 11, Windows, `mvn -B clean test`): 1111 tests, 16
 ### Still open
 - The imported settings take effect only after a restart, and changes made after an import are not saved on quit.
 - An exported file contains paths from the computer it was made on, such as recent files.
+
+---
+## [3.6.0] – Open Recent: let users choose how many files are listed
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/22 · **Author:** OIZHENHAU · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/3
+
+### Changed
+- `ij/Menus.java`: File > Open Recent now keeps up to a user-chosen number of files instead of a fixed 15. The size is saved as `recent.max` in `IJ_Prefs.txt`, defaults to 15 and is limited to 1–100, because the saved keys only have two digits (`recent00`–`recent99`). New methods `getMaxOpenRecentItems()` and `setMaxOpenRecentItems()`. Lowering the size removes the oldest files straight away. `MAX_OPEN_RECENT_ITEMS` is kept as the default, so plugins that use it still compile.
+- `ij/plugin/Options.java`: Edit > Options > Misc... has a new field, "Open Recent items (1-100)". An invalid number is ignored and the old size is kept.
+- `tests/ij/MenusTest.java` (new): 7 tests for the default size (15), saving a size, the 1 and 100 limits, values below 1 and above 100, a wrong value saved in `IJ_Prefs.txt`, and changing the size without the ImageJ window. Each test removes `recent.max` before and after, so other tests are not affected. There were no Menus tests before.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.MenusTest | 7 | 0 | 0 | 0 |
+
+Full suite on this branch (GitHub Actions, JDK 11, `mvn clean test`): 1111 tests, 17 failures, 0 errors, 9 skipped. Before this change (master with 3.5.0): 1104 tests, 17 failures, 0 errors, 9 skipped. The 7 new tests all pass, and the 17 failures are the same ones as on master.
+
+Also tested by hand in ImageJ: sizes 5, 15 and 100, lowering the size with a full list, restarting ImageJ to check the size is kept, and entering `abc` (ignored, old limit kept).
+
+### Still open
+- `Options.miscOptions()` has no unit test: it opens a dialog, and running it as a macro would reset the other Misc options. The new field only passes the number to `Menus.setMaxOpenRecentItems()`, which `MenusTest` covers.
+- Adding files to the Open Recent menu itself needs the ImageJ window, so it was tested by hand.
 
 ---
 ## [3.5.0] – Z-binning: option to keep leftover slices
