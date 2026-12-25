@@ -10,8 +10,13 @@ import java.awt.*;
 
 /** This plugin implements the Edit/Options/Appearance command. */
 public class AppearanceOptions implements PlugIn, DialogListener {
+	private static final String[] OPEN_MAGNIFICATION_CHOICES =
+		{"Fit to Screen", "50%", "75%", "100%", "150%", "200%"};
+	private static final int[] OPEN_MAGNIFICATION_VALUES =
+		{0, 50, 75, 100, 150, 200};
 	private boolean interpolate = Prefs.interpolateScaledImages;
 	private boolean open100 = Prefs.open100Percent;
+	private int saveOpenMagnification;
 	private boolean black = Prefs.blackCanvas;
 	private boolean noBorder = Prefs.noBorder;
 	private boolean inverting = Prefs.useInvertingLut;
@@ -26,10 +31,13 @@ public class AppearanceOptions implements PlugIn, DialogListener {
  	}
 		
 	void showDialog() {
+		saveOpenMagnification = Prefs.getOpenMagnification();
+		open100 = Prefs.open100Percent;
 		String[] ranges = ContrastAdjuster.getSixteenBitRanges();
 		GenericDialog gd = new GenericDialog("Appearance");
 		gd.addCheckbox("Interpolate zoomed images", Prefs.interpolateScaledImages);
-		gd.addCheckbox("Open images at 100%", Prefs.open100Percent);
+		gd.addChoice("Default magnification for new images:", OPEN_MAGNIFICATION_CHOICES,
+			OPEN_MAGNIFICATION_CHOICES[getOpenMagnificationIndex(saveOpenMagnification)]);
 		gd.addCheckbox("Black canvas", Prefs.blackCanvas);
 		gd.addCheckbox("No image border", Prefs.noBorder);
 		gd.addCheckbox("Use inverting lookup table", Prefs.useInvertingLut);
@@ -56,6 +64,7 @@ public class AppearanceOptions implements PlugIn, DialogListener {
 		gd.showDialog();
 		if (gd.wasCanceled()) {
 			Prefs.interpolateScaledImages = interpolate;
+			Prefs.setOpenMagnification(saveOpenMagnification);
 			Prefs.open100Percent = open100;
 			Prefs.blackCanvas = black;
 			Prefs.noBorder = noBorder;
@@ -63,7 +72,6 @@ public class AppearanceOptions implements PlugIn, DialogListener {
 			Prefs.setGuiScale(saveScale);
 			if (redrawn) draw();
 			if (repainted) repaintWindow();
-			Prefs.open100Percent = open100;
 			if (rangeIndex!=ContrastAdjuster.get16bitRangeIndex()) {
 				ContrastAdjuster.set16bitRange(rangeIndex);
 				ImagePlus imp = WindowManager.getCurrentImage();
@@ -112,7 +120,6 @@ public class AppearanceOptions implements PlugIn, DialogListener {
 	public boolean dialogItemChanged(GenericDialog gd, AWTEvent e) {
 		if (IJ.isMacOSX()) IJ.wait(100);
 		boolean interpolate = gd.getNextBoolean();
-		Prefs.open100Percent = gd.getNextBoolean();
 		boolean blackCanvas = gd.getNextBoolean();
 		boolean noBorder = gd.getNextBoolean();
 		Prefs.useInvertingLut = gd.getNextBoolean();
@@ -124,6 +131,11 @@ public class AppearanceOptions implements PlugIn, DialogListener {
 		if (!IJ.isMacOSX())
 			menuFontSize = (int)gd.getNextNumber();
 		Prefs.setGuiScale(gd.getNextNumber());
+		int openMagnificationIndex = gd.getNextChoiceIndex();
+		int openMagnification = openMagnificationIndex>=0&&openMagnificationIndex<OPEN_MAGNIFICATION_VALUES.length
+			?OPEN_MAGNIFICATION_VALUES[openMagnificationIndex]:0;
+		Prefs.setOpenMagnification(openMagnification);
+		Prefs.open100Percent = openMagnification==100;
 		if (interpolate!=Prefs.interpolateScaledImages) {
 			Prefs.interpolateScaledImages = interpolate;
 			draw();
@@ -153,6 +165,14 @@ public class AppearanceOptions implements PlugIn, DialogListener {
 		}
 		return true;
     }
+
+	private int getOpenMagnificationIndex(int magnification) {
+		for (int i=0; i<OPEN_MAGNIFICATION_VALUES.length; i++) {
+			if (OPEN_MAGNIFICATION_VALUES[i]==magnification)
+				return i;
+		}
+		return 0;
+	}
     
     private LUT[] getLuts() {
 		ImagePlus imp = WindowManager.getCurrentImage();

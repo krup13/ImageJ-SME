@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.8.0 | 25/12/2026 | #23 | Configurable default magnification for newly opened images | 1137 | 16 | 0 |
 | 3.7.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
 | 3.6.0 | 23/12/2026 | #22 | Open Recent: let users choose how many files are listed | 1111 | 17 | 0 |
 | 3.5.0 | 22/12/2026 | #21 | Z-binning: option to keep leftover slices (imagej/ImageJ#38) | 1104 | 17 | 0 |
@@ -25,6 +26,46 @@ Add a new entry **at the top** each time such a PR is merged.
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
 
 ---
+## [3.8.0] – Configurable default magnification for newly opened images
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/23 · **Author:** Sadiya03
+
+### Changed
+- `ij/Prefs.java`: Added persistent storage for the selected opening magnification using `open.magnification`. Supports Fit to Screen, 50%, 75%, 100%, 150% and 200%, with migration from the legacy `open100Percent` preference.
+- `ij/plugin/AppearanceOptions.java`: Replaced the previous 100% checkbox with a default magnification dropdown. Cancel restores the previous preference values.
+- `ij/gui/ImageWindow.java`: Applies the selected magnification when newly opened images are displayed.
+- `ij/gui/ImageCanvas.java`: Added fixed-magnification viewport configuration, source rectangle handling and viewport resizing support.
+- `ij/gui/ImageLayout.java`: Updated image and window layout calculations.
+- `ij/gui/StackWindow.java`: Added handling for stack-window layout and controls.
+- `ij/macro/Functions.java`: Preserved opening magnification settings through macro save/restore operations.
+- `tests/ij/PrefsTest.java`: Added preference validation, persistence and legacy migration tests.
+- `tests/ij/gui/ImageCanvasTest.java` (new): 8 tests covering supported magnifications, viewport boundaries, resizing, zoom-mode transitions and scrolling.
+- `tests/ij/macro/FunctionsTest.java` (new): 3 tests covering magnification and legacy preference restoration.
+
+### Test results
+
+**Targeted test classes:**
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.PrefsTest | 15 | 0 | 0 | 0 |
+| ij.gui.ImageCanvasTest | 8 | 0 | 0 | 0 |
+| ij.macro.FunctionsTest | 3 | 0 | 0 | 0 |
+| **Total** | **26** | **0** | **0** | **0** |
+
+Full suite on this branch: 1137 tests, 16 failures, 0 errors, 9 skipped.
+
+Baseline (`f2b382e`): 1118 tests, 16 failures, 0 errors, 9 skipped. The same 16 failures occurred in `ShapeRoiTest` (11), `PolygonRoiTest` (4) and `OvalRoiTest` (1). No new feature-specific failures were identified.
+
+### Manual verification
+- Tested the Appearance Options dropdown and preference persistence on Windows.
+- Opened new images at 50%, 150% and 200%.
+- Verified Fit to Screen behaviour.
+- Opened image stacks and checked slice navigation.
+- Checked stack-window resizing and magnification preservation.
+
+### Still open
+- Extremely constrained screen dimensions, particularly the one-pixel viewport edge case, require additional review.
 ## [3.7.0] – Export and import preferences
 
 **Author:** Khaira Nafisa · **Impact analysis:** docs/impact-analysis/s2197634/PR_DESC.md

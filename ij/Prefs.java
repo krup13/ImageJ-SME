@@ -37,6 +37,7 @@ public class Prefs {
     public static final String NOISE_SD = "noise.sd";
     public static final String MENU_SIZE = "menu.size";
     public static final String GUI_SCALE = "gui.scale";
+    public static final String OPEN_MAGNIFICATION = "open.magnification";
     public static final String THREADS = "threads";
 	public static final String KEY_PREFIX = ".";
  
@@ -215,6 +216,8 @@ public class Prefs {
 	private static boolean resetPreferences;
 	private static boolean importPending; // imported file must not be overwritten
 	private static double guiScale = 1.0;
+	/** Default magnification when opening new images (0 means Fit to Screen). */
+	public static int openMagnification = 0;
 	private static Properties locKeys = new Properties();
 	private static String propertiesPath; // location of custom IJ_Props.txt
 	private static String preferencesPath; // location of custom IJ_Prefs.txt
@@ -331,8 +334,48 @@ public class Prefs {
 		}
 		loadPreferences();
 		loadOptions();
+		loadOpenMagnification();
 		guiScale = get(GUI_SCALE, 1.0);
 		return null;
+	}
+
+	/** Loads and migrates the default magnification for newly opened images. */
+	static void loadOpenMagnification() {
+		String key = KEY_PREFIX+OPEN_MAGNIFICATION;
+		if (ijPrefs.containsKey(key)) {
+			double value = get(OPEN_MAGNIFICATION, -1.0);
+			if (isValidOpenMagnification(value)) {
+				openMagnification = (int)value;
+				return;
+			}
+			setOpenMagnification(0);
+			return;
+		}
+		setOpenMagnification(open100Percent?100:0);
+	}
+
+	/** Returns true if magnification is one of the supported preference values. */
+	public static boolean isValidOpenMagnification(double magnification) {
+		return magnification==0.0 || magnification==50.0 || magnification==75.0
+			|| magnification==100.0 || magnification==150.0 || magnification==200.0;
+	}
+
+	/** Sets the default magnification for newly opened images.
+	 *  Zero means Fit to Screen; invalid values fall back to zero.
+	 */
+	public static void setOpenMagnification(int magnification) {
+		if (!isValidOpenMagnification(magnification)) {
+			magnification = 0;
+		}
+		openMagnification = magnification;
+		set(OPEN_MAGNIFICATION, magnification);
+	}
+
+	/** Returns the default magnification for newly opened images.
+	 *  Zero means Fit to Screen.
+	 */
+	public static int getOpenMagnification() {
+		return openMagnification;
 	}
 
 	/*
