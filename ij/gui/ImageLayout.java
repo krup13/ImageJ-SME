@@ -55,6 +55,25 @@ public class ImageLayout implements LayoutManager {
 		this.ignoreNonImageWidths = ignoreNonImageWidths;
 	}
 
+	Dimension getLayoutOverhead(Container target) {
+		Insets insets = target.getInsets();
+		int extraHeight = 0;
+		int nmembers = target.getComponentCount();
+		for (int i=1; i<nmembers; i++) {
+			Dimension d = target.getComponent(i).getPreferredSize();
+			extraHeight += d.height+vgap;
+		}
+		return new Dimension(insets.left+insets.right+hgap*2,
+			insets.top+insets.bottom+vgap*2+extraHeight);
+	}
+
+	Dimension getImageSize(Container target, int frameWidth, int frameHeight) {
+		Dimension overhead = getLayoutOverhead(target);
+		int width = frameWidth-overhead.width;
+		int height = frameHeight-overhead.height;
+		return new Dimension(Math.max(0,width), Math.max(0,height));
+	}
+
     /** Centers the elements in the specified column, if there is any slack.*/
     private void moveComponents(Container target, int x, int y, int width, int height, int nmembers) {
     	int x2 = 0;
@@ -72,19 +91,11 @@ public class ImageLayout implements LayoutManager {
     /** Lays out the container and calls ImageCanvas.resizeCanvas()
 		to adjust the image canvas size as needed. */
     public void layoutContainer(Container target) {
-		Insets insets = target.getInsets();
 		int nmembers = target.getComponentCount();
-		Dimension d;
-		int extraHeight = 0;
-		for (int i=1; i<nmembers; i++) {
-			Component m = target.getComponent(i);
-			d = m.getPreferredSize();
-			extraHeight += d.height+vgap;
-		}
-		d = target.getSize();
-		int preferredImageWidth = d.width - (insets.left + insets.right + hgap*2);
-		int preferredImageHeight = d.height - (insets.top + insets.bottom + vgap*2 + extraHeight);
-		ic.resizeCanvas(preferredImageWidth, preferredImageHeight);
+		Dimension d = target.getSize();
+		Dimension imageSize = getImageSize(target, d.width, d.height);
+		ic.resizeCanvas(imageSize.width, imageSize.height);
+		Insets insets = target.getInsets();
 		int maxwidth = d.width - (insets.left + insets.right + hgap*2);
 		int maxheight = d.height - (insets.top + insets.bottom + vgap*2);
 		Dimension psize = preferredLayoutSize(target);
