@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.10.0 | 29/12/2026 | #TBD | Fix the remaining ROI unit tests and the order-dependent ImagePlus test | 1154 | 0 | 0 |
+| 3.10.0 | 29/12/2026 | #25 | Fix the remaining ROI unit tests and the order-dependent ImagePlus test | 1154 | 0 | 0 |
 | 3.9.0 | 29/12/2026 | #24 | ROI Manager: keep both stroke and fill color (imagej/ImageJ#269) | 1149 | 17 | 0 |
 | 3.8.0 | 25/12/2026 | #23 | Configurable default magnification for newly opened images | 1137 | 16 | 0 |
 | 3.7.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
