@@ -9,7 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.9.0 | 29/12/2026 | #PR | ROI Manager: keep both stroke and fill color (imagej/ImageJ#269) | TBD | TBD | TBD |
+| 3.9.0 | 29/12/2026 | #24 | ROI Manager: keep both stroke and fill color (imagej/ImageJ#269) | 1149 | 17 | 0 |
 | 3.8.0 | 25/12/2026 | #23 | Configurable default magnification for newly opened images | 1137 | 16 | 0 |
 | 3.7.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
 | 3.6.0 | 23/12/2026 | #22 | Open Recent: let users choose how many files are listed | 1111 | 17 | 0 |
@@ -29,7 +29,7 @@ Add a new entry **at the top** each time such a PR is merged.
 ---
 ## [3.9.0] – ROI Manager: keep both stroke and fill color
 
-**PR:** https://github.com/krup13/ImageJ-SME/pull/PR · **Author:** Aysheh04 · **Issue:** imagej/ImageJ#269 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/1
+**PR:** https://github.com/krup13/ImageJ-SME/pull/24 · **Author:** Aysheh04 · **Issue:** imagej/ImageJ#269 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/1
 
 Setting both a stroke color and a fill color in **ROI Manager > Properties...** discarded the stroke color, because `Roi.setFillColor()` removes the stroke color of area selections and was called after `setStrokeColor()`.
 
@@ -54,7 +54,7 @@ Setting both a stroke color and a fill color in **ROI Manager > Properties...** 
 | ij.gui.RoiPropertiesTest | 2 | 0 | 0 | 0 |
 | **Total** | **12** | **0** | **0** | **0** |
 
-8 of the 12 tests fail without the fix. A local full run (JDK 22, Windows) has the same 17 failures before and after the change, all in `ShapeRoiTest` (12), `PolygonRoiTest` (4) and `OvalRoiTest` (1). Full suite on this branch (GitHub Actions, JDK 11): TBD tests, TBD failures, TBD errors, TBD skipped.
+8 of the 12 tests fail without the fix. A local full run (JDK 22, Windows) has the same 17 failures before and after the change, all in `ShapeRoiTest` (12), `PolygonRoiTest` (4) and `OvalRoiTest` (1). Full suite on this branch (GitHub Actions, JDK 11): 1149 tests, 17 failures, 0 errors, 9 skipped. None are in the new tests: 16 are the failures already on master, and `ImagePlusTest.testGetLocationAsString` depends on the window position and fails intermittently in CI (also seen in #20).
 
 ---
 ## [3.8.0] – Configurable default magnification for newly opened images
