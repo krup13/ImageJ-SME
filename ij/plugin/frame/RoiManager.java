@@ -1532,7 +1532,7 @@ public class RoiManager extends PlugInFrame implements ActionListener, ItemListe
 			rpRoi = (Roi) rpRoi.clone();
 			if (n>1)
 				rpRoi.setName("range: "+(indexes[0]+1)+"-"+(indexes[n-1]+1));
-			rpRoi.setFillColor(fillColor);
+			setColors(rpRoi, null, fillColor, true);
 			RoiProperties rp = new RoiProperties("Properties ", rpRoi); // " "=show "List coordinates"
 			if (!rp.showDialog())
 				return;
@@ -1566,11 +1566,9 @@ public class RoiManager extends PlugInFrame implements ActionListener, ItemListe
 		for (int i=0; i<n; i++) {
 			Roi roi = (Roi)rois.get(indexes[i]);
 			if (roi==null) continue;
-			if (color!=null)
-				roi.setStrokeColor(color);
+			setColors(roi, color, fillColor, !showDialog);
 			if (lineWidth>=0)
 				roi.setStrokeWidth(lineWidth);
-			roi.setFillColor(fillColor);
 			if (group>=0)
 				roi.setGroup(group);
 			if (rpRoi!=null) {
@@ -1601,9 +1599,11 @@ public class RoiManager extends PlugInFrame implements ActionListener, ItemListe
 		boolean showingAll = ic!=null &&  ic.getShowAllROIs();
 		if (roi!=null && (n==1||!showingAll)) {
 			if (lineWidth>=0) roi.setStrokeWidth(lineWidth);
-			if (color!=null) roi.setStrokeColor(color);
+			if (fillColor!=null)
+				setColors(roi, color, fillColor, !showDialog);
+			else if (color!=null)
+				roi.setStrokeColor(color);
 			if (group>=0) roi.setGroup(group);
-			if (fillColor!=null) roi.setFillColor(fillColor);
 			if (roi!=null && (roi instanceof TextRoi)) {
 				((TextRoi)roi).setCurrentFont(font);
 				((TextRoi)roi).setJustification(justification);
@@ -1630,14 +1630,32 @@ public class RoiManager extends PlugInFrame implements ActionListener, ItemListe
 				else
 					Recorder.record("RoiManager.setPosition", position);
 			}
-			if (fillColor!=null)
+			if (fillColor!=null) {
+				// "Set Color" and "Set Line Width" remove the fill, so "Set Fill Color" must be last
+				if (color!=null) {
+					if (group<=0)
+						Recorder.record("roiManager", "Set Color", Colors.colorToString(color));
+					if (lineWidth>=0)
+						Recorder.record("roiManager", "Set Line Width", ""+lineWidth);
+				}
 				Recorder.record("roiManager", "Set Fill Color", Colors.colorToString(fillColor));
-			else {
+			} else {
 				if (group==0)
 					Recorder.record("roiManager", "Set Color", Colors.colorToString(color!=null?color:Color.red));
 				Recorder.record("roiManager", "Set Line Width", lineWidth);
 			}
 		}
+	}
+
+	/** Sets the fill color and then the stroke color, because Roi.setFillColor()
+		removes the stroke color of area selections. If 'strokeColor' is null,
+		the current stroke color is only kept if 'keepStroke' is true. */
+	private static void setColors(Roi roi, Color strokeColor, Color fillColor, boolean keepStroke) {
+		if (strokeColor==null && keepStroke)
+			strokeColor = roi.getStrokeColor();
+		roi.setFillColor(fillColor);
+		if (strokeColor!=null)
+			roi.setStrokeColor(strokeColor);
 	}
 
 	void flatten() {

@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.9.0 | 29/12/2026 | #24 | ROI Manager: keep both stroke and fill color (imagej/ImageJ#269) | 1149 | 17 | 0 |
 | 3.8.0 | 25/12/2026 | #23 | Configurable default magnification for newly opened images | 1137 | 16 | 0 |
 | 3.7.0 | 23/12/2026 | - | Export and import preferences | 1111 | 16 | 0 |
 | 3.6.0 | 23/12/2026 | #22 | Open Recent: let users choose how many files are listed | 1111 | 17 | 0 |
@@ -24,6 +25,36 @@ Add a new entry **at the top** each time such a PR is merged.
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.9.0] – ROI Manager: keep both stroke and fill color
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/24 · **Author:** Aysheh04 · **Issue:** imagej/ImageJ#269 · **Impact analysis:** https://github.com/krup13/ImageJ-SME/pull/1
+
+Setting both a stroke color and a fill color in **ROI Manager > Properties...** discarded the stroke color, because `Roi.setFillColor()` removes the stroke color of area selections and was called after `setStrokeColor()`.
+
+### Changed
+- `ij/plugin/frame/RoiManager.java`: `setProperties()` now sets the fill color before the stroke color, using a new private method `setColors()`. Reopening *Properties...* shows both colors. The macro command `roiManager("Set Fill Color", ...)` keeps an existing stroke color. The recorder writes "Set Color" and "Set Line Width" before "Set Fill Color", so a recorded macro reproduces both colors.
+- `ij/gui/RoiProperties.java`: Same order for the "Apply" option of *Image > Overlay > Overlay Options...*.
+- `tests/ij/plugin/frame/RoiManagerTest.java` (new): 10 tests covering the dialog, macro commands, recorder, drawing of rectangle, oval, polygon and composite selections, and saving to `.roi`.
+- `tests/ij/gui/RoiPropertiesTest.java` (new): 2 tests covering "Apply" in the Overlay Options dialog.
+
+`Roi.setFillColor()` is unchanged, as proposed in the impact analysis, so its other callers are not affected.
+
+### Behaviour to be aware of
+- *Properties...* fills in the default color (yellow) as stroke color if a selection has no colors. If only a fill color is entered, the selection now also gets that outline. Enter `none` as stroke color for a fill without an outline.
+- Macros that call "Set Fill Color" on a selection that already has a stroke color now show the outline as well.
+- "Set Color" and "Set Line Width" still remove the fill color, as before.
+
+### Test results
+
+| Test class | Tests run | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| ij.plugin.frame.RoiManagerTest | 10 | 0 | 0 | 0 |
+| ij.gui.RoiPropertiesTest | 2 | 0 | 0 | 0 |
+| **Total** | **12** | **0** | **0** | **0** |
+
+8 of the 12 tests fail without the fix. A local full run (JDK 22, Windows) has the same 17 failures before and after the change, all in `ShapeRoiTest` (12), `PolygonRoiTest` (4) and `OvalRoiTest` (1). Full suite on this branch (GitHub Actions, JDK 11): 1149 tests, 17 failures, 0 errors, 9 skipped. None are in the new tests: 16 are the failures already on master, and `ImagePlusTest.testGetLocationAsString` depends on the window position and fails intermittently in CI (also seen in #20).
 
 ---
 ## [3.8.0] – Configurable default magnification for newly opened images
