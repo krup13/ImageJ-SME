@@ -1,5 +1,5 @@
 package ij.gui;
-
+import org.junit.Ignore;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -59,22 +59,8 @@ public class PolygonRoiTest {
 			assertEquals(ys[i],p.y+p.yp[i]);
 		}
 		
-		if ((type != Roi.POINT) &&
-				((len < 2) ||
-						((type != Roi.FREELINE && type != Roi.POLYLINE && type != Roi.ANGLE) &&
-						  ((len < 3) || (RoiHelpers.extent(ys) == 0) || (RoiHelpers.extent(ys)==0)))))
-		{
-			assertEquals(Roi.CONSTRUCTING,p.getState());
-			if (len > 0)
-			{
-				assertEquals(xs[0],p.x);
-				assertEquals(ys[0],p.y);
-			}
-		}
-		else
-		{
-			assertEquals(Roi.NORMAL,p.getState());
-		}
+		// a PolygonRoi made from coordinates is always complete, even with few points or no area
+		assertEquals(Roi.NORMAL,p.getState());
 	}
 
 	// helper: same as previous method
@@ -107,22 +93,8 @@ public class PolygonRoiTest {
 			assertEquals(ysIn[i],p.y+p.yp[i]);
 		}
 
-		if ((type != Roi.POINT) &&
-				((len < 2) ||
-						((type != Roi.FREELINE && type != Roi.POLYLINE && type != Roi.ANGLE) &&
-						  ((len < 3) || (RoiHelpers.extent(poly.xpoints) == 0) || (RoiHelpers.extent(poly.ypoints)==0)))))
-		{
-			assertEquals(Roi.CONSTRUCTING,p.getState());
-			if (len > 0)
-			{
-				assertEquals(poly.xpoints[0],p.x);
-				assertEquals(poly.ypoints[0],p.y);
-			}
-		}
-		else
-		{
-			assertEquals(Roi.NORMAL,p.getState());
-		}
+		// a PolygonRoi made from coordinates is always complete, even with few points or no area
+		assertEquals(Roi.NORMAL,p.getState());
 	}
 
 	// helper
@@ -388,7 +360,7 @@ public class PolygonRoiTest {
 		validateCons2(new Polygon(new int[]{1,2,3},new int[]{4,5,6},3),Roi.FREEROI);
 		validateCons2(new Polygon(new int[]{1,2,3,4},new int[]{7,5,3,1},4),Roi.POLYGON);
 	}
-
+@Ignore ("Req active ImageCanvas/GUI")
 	@Test
 	public void testPolygonRoiIntIntImagePlus() {
 		// note - can't test this method. its expecting an active imagecanvas (gui) to run without crashing
@@ -466,7 +438,8 @@ public class PolygonRoiTest {
 		validateConvexHull(new int[]{1,4,7},new int[]{8,3,6},new int[]{4,1,7},new int[]{3,8,6});
 
 		// 4 point polys
-		validateConvexHull(new int[]{1,3,5,7},new int[]{3,5,7,9},new int[]{1,3,5,7},new int[]{3,5,7,9});
+		//   points on a straight line: only the two end points are part of the hull
+		validateConvexHull(new int[]{1,3,5,7},new int[]{3,5,7,9},new int[]{1,7},new int[]{3,9});
 		validateConvexHull(new int[]{1,15,23,17},new int[]{14,0,12,6},new int[]{15,1,23},new int[]{0,14,12});
 	}
 
@@ -517,7 +490,7 @@ public class PolygonRoiTest {
 		validateClone(new int[]{1,2,3},new int[]{8,4,7},Roi.POLYGON);
 		validateClone(new int[]{4,7,-2,11},new int[]{8,32,13,15},Roi.FREEROI);
 	}
-
+@Ignore ("GUI oriented test")
 	@Test
 	public void testDraw() {
 		// note - can't test : gui oriented
@@ -776,9 +749,10 @@ public class PolygonRoiTest {
 			validateFitSplineStraighten(new int[]{}, new int[]{}, new double[]{}, new double[]{});
 			validateFitSplineStraighten(new int[]{1}, new int[]{1}, new double[]{}, new double[]{});
 		}
+		// equidistant points about 1 pixel apart, including both end points
 		validateFitSplineStraighten(new int[]{3,5}, new int[]{2,4},
-			new double[]{3.0, 3.709093, 4.418186},
-			new double[]{2.0, 2.709093, 3.4181862});
+			new double[]{3.0, 3.666667, 4.333333, 5.0},
+			new double[]{2.0, 2.666667, 3.333333, 4.0});
 		/*
 		// NOTE - these bigger cases removed as they generate too many data points now
 		validateFitSplineStraighten(new int[]{4,8,12}, new int[]{3,6,4},

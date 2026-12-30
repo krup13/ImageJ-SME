@@ -282,11 +282,11 @@ public class RoiProperties implements TextListener, WindowListener {
 			Undo.setup(Undo.OVERLAY, imp);
 			Roi[] rois = overlay.toArray();
 			for (int i=0; i<rois.length; i++) {
+				rois[i].setFillColor(fillColor); // removes the stroke color of area selections
 				if (strokeColor != null)
 					rois[i].setStrokeColor(strokeColor);
 				if (strokeWidth2!=strokeWidth)
 					rois[i].setStrokeWidth((float)strokeWidth2);
-				rois[i].setFillColor(fillColor);
 				if (setPositions) {
 					if (rois[i].getPosition()==0 && !rois[i].hasHyperStackPosition())
 						rois[i].setPosition(imp);

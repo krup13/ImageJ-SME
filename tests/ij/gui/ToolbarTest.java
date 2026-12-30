@@ -43,6 +43,13 @@ public class ToolbarTest {
 		assertEquals(650,Toolbar.DOUBLE_CLICK_THRESHOLD);
 	}
 
+	@Test
+	public void testCalculateToolbarWidthAtDifferentScales() {
+		assertEquals(609, Toolbar.calculateToolbarWidth(30, 9, 0));
+		assertEquals(669, Toolbar.calculateToolbarWidth(30, 9, 2));
+		assertEquals(933, Toolbar.calculateToolbarWidth(42, 9, 2));
+	}
+
 	/* All tests removed 7-20-10
 	 * because Hudson complains that gui not present
 

@@ -23,15 +23,18 @@ import org.junit.Test;
 public class CalibrationTest {
 
 	Calibration c;
+	private int savedMeasurements;
 	
 	@Before
 	public void setUp() throws Exception {
 		c = new Calibration();
+		savedMeasurements = Analyzer.getMeasurements();
 	}
 
 	@After
 	public void tearDown() throws Exception {
-		// no action needed
+		// some tests turn on the global "Invert Y" setting, which would affect other test classes
+		Analyzer.setMeasurements(savedMeasurements);
 	}
 
 	@Test

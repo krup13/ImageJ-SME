@@ -67,6 +67,7 @@ public class Functions implements MacroConstants, Measurements {
 	boolean weightedColor;
 	double[] weights;
 	boolean interpolateScaledImages, open100Percent, blackCanvas;
+	int openMagnification;
 	boolean useJFileChooser,debugMode;
 	Color foregroundColor, backgroundColor, roiColor;
 	boolean pointAutoMeasure, requireControlKey, useInvertingLut;
@@ -2927,6 +2928,7 @@ public class Functions implements MacroConstants, Measurements {
 		weights = ColorProcessor.getWeightingFactors();
 		interpolateScaledImages = Prefs.interpolateScaledImages;
 		open100Percent = Prefs.open100Percent;
+		openMagnification = Prefs.getOpenMagnification();
 		blackCanvas = Prefs.blackCanvas;
 		useJFileChooser = Prefs.useJFileChooser;
 		debugMode = IJ.debugMode;
@@ -2966,6 +2968,7 @@ public class Functions implements MacroConstants, Measurements {
 		}
 		Prefs.interpolateScaledImages = interpolateScaledImages;
 		Prefs.open100Percent = open100Percent;
+		Prefs.setOpenMagnification(openMagnification);
 		Prefs.blackCanvas = blackCanvas;
 		Prefs.useJFileChooser = useJFileChooser;
 		Prefs.useInvertingLut = useInvertingLut;

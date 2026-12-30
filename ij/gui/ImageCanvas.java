@@ -67,6 +67,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 
 	protected ImageJ ij;
 	protected double magnification;
+	private double fixedMagnification;
 	protected int dstWidth, dstHeight;
 
 	protected int xMouseStart;
@@ -126,6 +127,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 			return;
 		if (ic.imp.getWidth()!=imageWidth || ic.imp.getHeight()!=imageHeight)
 			return;
+		fixedMagnification = 0;
 		srcRect = new Rectangle(ic.srcRect.x, ic.srcRect.y, ic.srcRect.width, ic.srcRect.height);
 		setMagnification(ic.magnification);
 		setSize(ic.dstWidth, ic.dstHeight);
@@ -135,6 +137,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 	public void setSourceRect(Rectangle r) {
 		if (r==null)
 			return;
+		fixedMagnification = 0;
 		r = new Rectangle(r.x, r.y, r.width, r.height);
 		imageWidth = imp.getWidth();
 		imageHeight = imp.getHeight();
@@ -730,7 +733,70 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 	}
 		
 	public void setMagnification(double magnification) {
+		fixedMagnification = 0;
 		setMagnification2(magnification);
+	}
+
+	void clearFixedMagnification() {
+		fixedMagnification = 0;
+	}
+
+	/** Configures a fixed-magnification viewport without recalculating
+		magnification from the source rectangle. */
+	Dimension configureMagnifiedViewport(double magnification, int maxDestinationWidth,
+			int maxDestinationHeight, int sourceX, int sourceY) {
+		setScaleToFit(false);
+		if (magnification<=0)
+			magnification = 1;
+		imageWidth = imp.getWidth();
+		imageHeight = imp.getHeight();
+		if (imageWidth<1) imageWidth = 1;
+		if (imageHeight<1) imageHeight = 1;
+		int maxWidth = maxDestinationWidth>0?maxDestinationWidth:1;
+		int maxHeight = maxDestinationHeight>0?maxDestinationHeight:1;
+
+		int sourceWidth = getViewportSourceSize(imageWidth, magnification, maxWidth);
+		int sourceHeight = getViewportSourceSize(imageHeight, magnification, maxHeight);
+		int destinationWidth = Math.max(1, (int)(sourceWidth*magnification+0.5));
+		int destinationHeight = Math.max(1, (int)(sourceHeight*magnification+0.5));
+		while (destinationWidth>maxWidth && sourceWidth>1) {
+			sourceWidth--;
+			destinationWidth = (int)(sourceWidth*magnification+0.5);
+		}
+		while (destinationHeight>maxHeight && sourceHeight>1) {
+			sourceHeight--;
+			destinationHeight = (int)(sourceHeight*magnification+0.5);
+		}
+
+
+		int maxX = sourceWidth>=imageWidth?0:imageWidth-sourceWidth;
+		int maxY = sourceHeight>=imageHeight?0:imageHeight-sourceHeight;
+		int x = sourceX<0?0:sourceX;
+		int y = sourceY<0?0:sourceY;
+		if (x>maxX) x = maxX;
+		if (y>maxY) y = maxY;
+
+		fixedMagnification = magnification;
+		this.magnification = magnification;
+		srcRect = new Rectangle(x, y, sourceWidth, sourceHeight);
+		setSize(destinationWidth, destinationHeight);
+		imp.setTitle(imp.getTitle());
+		repaint();
+		return new Dimension(destinationWidth, destinationHeight);
+	}
+
+	private int getViewportSourceSize(int imageSize, double magnification, int maxDestinationSize) {
+		int fullDestinationSize = (int)(imageSize*magnification+0.5);
+		if (fullDestinationSize<=maxDestinationSize)
+			return imageSize;
+		int sourceSize = (int)Math.floor(maxDestinationSize/magnification);
+		if (sourceSize<1)
+			sourceSize = 1;
+		if (sourceSize>imageSize)
+			sourceSize = imageSize;
+		while (sourceSize>1 && (int)(sourceSize*magnification+0.5)>maxDestinationSize)
+			sourceSize--;
+		return sourceSize;
 	}
 		
 	void setMagnification2(double magnification) {
@@ -750,8 +816,16 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 				resetMaxBounds(); // Works around problem that prevented window from being larger than maximized size
 			resetMaxBoundsCount++;
 		}
-		if (scaleToFit || IJ.altKeyDown()) {
+		if (IJ.altKeyDown()) {
 			fitToWindow();
+			return;
+		}
+		if (scaleToFit) {
+			fitToWindow();
+			return;
+		}
+		if (fixedMagnification>0) {
+			configureMagnifiedViewport(fixedMagnification, width, height, srcRect.x, srcRect.y);
 			return;
 		}
 		if (width>imageWidth*magnification)
@@ -772,6 +846,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 	}
 	
 	public void fitToWindow() {
+		clearFixedMagnification();
 		ImageWindow win = imp.getWindow();
 		if (win==null) return;
 		Rectangle bounds = win.getBounds();
@@ -841,6 +916,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 		Note that sx and sy are screen coordinates. */
 	public void zoomIn(int sx, int sy) {
 		if (magnification>=32) return;
+		clearFixedMagnification();
 		scaleToFit = false;
 	    boolean mouseMoved = sqr(sx-lastZoomSX) + sqr(sy-lastZoomSY) > MAX_MOUSEMOVE_ZOOM*MAX_MOUSEMOVE_ZOOM;
 		lastZoomSX = sx;
@@ -921,6 +997,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 	public void zoomOut(int sx, int sy) {
 		if (magnification<=zoomLevels[0])
 			return;
+		clearFixedMagnification();
 	    boolean mouseMoved = sqr(sx-lastZoomSX) + sqr(sy-lastZoomSY) > MAX_MOUSEMOVE_ZOOM*MAX_MOUSEMOVE_ZOOM;
 		lastZoomSX = sx;
 		lastZoomSY = sy;
@@ -986,6 +1063,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 
 	/** Implements the Image/Zoom/Original Scale command. */
 	public void unzoom() {
+		clearFixedMagnification();
 		double imag = imp.getWindow().getInitialMagnification();
 		if (magnification==imag)
 			return;
@@ -1001,6 +1079,7 @@ public class ImageCanvas extends Canvas implements MouseListener, MouseMotionLis
 		
 	/** Implements the Image/Zoom/View 100% command. */
 	public void zoom100Percent() {
+		clearFixedMagnification();
 		if (magnification==1.0)
 			return;
 		double imag = imp.getWindow().getInitialMagnification();

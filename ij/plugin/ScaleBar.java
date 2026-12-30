@@ -22,8 +22,16 @@ public class ScaleBar implements PlugIn {
 	static final String[] bcolors = {"None","Black","White","Dark Gray","Gray","Light Gray","Yellow","Blue","Green","Red"};
 	static final String[] checkboxLabels = {"Horizontal", "Vertical", "Bold Text", "Hide Text", "Serif Font", "Overlay"};
 	final static String SCALE_BAR = "|SB|";
+	// Preferences (IJ_Prefs.txt) for the values a macro uses when it does not pass them
+	static final String PREF_OVERLAY = "scalebar.useOverlay";
+	static final String PREF_BOLD = "scalebar.boldText";
+	static final String PREF_FONT_SIZE = "scalebar.fontSize";
+	static final String PREF_THICKNESS = "scalebar.thickness";
+	// If true, macros reuse (and update) the values last chosen in this ImageJ session
+	static final String PREF_MACRO_PERSISTENT = "scalebar.macroPersistent";
 	
 	private static final ScaleBarConfiguration sConfig = new ScaleBarConfiguration();
+	private static boolean sConfigSaved; // true once sConfig holds values chosen by the user
 	private ScaleBarConfiguration config = new ScaleBarConfiguration(sConfig);
 
 	ImagePlus imp;
@@ -64,7 +72,7 @@ public class ScaleBar implements PlugIn {
 			restoreOverlayScaleBar();
 			return;
 		} else if (dialog.wasOKed()) {
-			if (!IJ.isMacro())
+			if (!IJ.isMacro() || Prefs.get(PREF_MACRO_PERSISTENT, false))
 				persistConfiguration();
 			updateScalebar(!config.labelAll);
 		} else				//user has pressed 'remove scale bar'
@@ -227,11 +235,8 @@ public class ScaleBar implements PlugIn {
 		// been set in this ImageJ instance).
 		if (currentROIExists)
 			config.location = locations[AT_SELECTION];
-		if (IJ.isMacro()) {
-			config = new ScaleBarConfiguration();
-			config.boldText = false;
-			config.useOverlay = false;
-		}
+		if (IJ.isMacro())
+			config = macroStartConfiguration();
 		Calibration cal = imp.getCalibration();
 		if (config.showHorizontal && (config.hBarWidth <= 5*cal.pixelWidth || config.hBarWidth > cal.pixelWidth*imp.getWidth()) ||
 				config.showVertical && (config.vBarHeight <= 5*cal.pixelHeight || config.vBarHeight > cal.pixelHeight*imp.getHeight()) ||
@@ -253,6 +258,61 @@ public class ScaleBar implements PlugIn {
 	}
 
 	/**
+	 * Returns the configuration a macro starts from when it runs
+	 * "Scale Bar...". Overlay, Bold Text, font size and bar thickness
+	 * come from the user's preferences (scalebar.useOverlay,
+	 * scalebar.boldText, scalebar.fontSize, scalebar.thickness). Without
+	 * them, Overlay and Bold Text are off and the built-in values are
+	 * used, as in earlier versions. Values passed in the macro still win.
+	 */
+	static ScaleBarConfiguration macroConfiguration() {
+		ScaleBarConfiguration macroConfig = new ScaleBarConfiguration();
+		macroConfig.boldText = Prefs.get(PREF_BOLD, false);
+		macroConfig.useOverlay = Prefs.get(PREF_OVERLAY, false);
+		macroConfig.fontSize = positiveIntPref(PREF_FONT_SIZE, macroConfig.fontSize);
+		macroConfig.barThicknessInPixels = positiveIntPref(PREF_THICKNESS, macroConfig.barThicknessInPixels);
+		return macroConfig;
+	}
+
+	/**
+	 * Returns the configuration a macro starts from. If the preference
+	 * scalebar.macroPersistent is true and values have been chosen
+	 * earlier in this ImageJ session, those are reused; otherwise
+	 * {@link #macroConfiguration()} is used.
+	 */
+	static ScaleBarConfiguration macroStartConfiguration() {
+		if (Prefs.get(PREF_MACRO_PERSISTENT, false) && sConfigSaved)
+			return new ScaleBarConfiguration(sConfig);
+		return macroConfiguration();
+	}
+
+	/**
+	 * Removes from recorded "Scale Bar..." options the values that a macro
+	 * gets anyway when it leaves them out, so that the Recorder writes
+	 * shorter commands. The font size and bar thickness are only removed
+	 * when they equal the macro defaults from {@link #macroConfiguration()},
+	 * so a recorded macro gives the same result on a computer with other
+	 * scalebar.* preferences.
+	 */
+	public static String removeDefaultMacroOptions(String options) {
+		ScaleBarConfiguration defaults = macroConfiguration();
+		options = options.replace("thickness="+defaults.barThicknessInPixels+" ","");
+		options = options.replace("location=[Lower Right] ","");
+		options = options.replace("font="+defaults.fontSize+" ","");
+		options = options.replace("color=White ","");
+		options = options.replace("background=None ","");
+		if (options.contains("height=50")||options.contains("thickness="))
+			options = options.replace("horizontal ","");
+		return options;
+	}
+
+	/** Returns a whole-number preference, or 'defaultValue' if it is not set or not a number above 0. */
+	private static int positiveIntPref(String key, int defaultValue) {
+		double value = Prefs.get(key, (double)defaultValue);
+		return value>=1 && value==(int)value ? (int)value : defaultValue;
+	}
+
+	/**
 	 * Stores the active configuration into the static variable that
 	 * is persisted across calls of the plugin.
 	 * 
@@ -260,7 +320,18 @@ public class ScaleBar implements PlugIn {
 	 * the dialog.
 	 */
 	void persistConfiguration() {
-		sConfig.updateFrom(config);
+		persistConfiguration(config);
+	}
+
+	static void persistConfiguration(ScaleBarConfiguration model) {
+		sConfig.updateFrom(model);
+		sConfigSaved = true;
+	}
+
+	/** Forgets the values persisted in this session (used by the unit tests). */
+	static void resetPersistedConfiguration() {
+		sConfig.updateFrom(new ScaleBarConfiguration());
+		sConfigSaved = false;
 	}
 	
 	/**

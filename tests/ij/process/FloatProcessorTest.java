@@ -1818,20 +1818,22 @@ public class FloatProcessorTest {
 
         int height = imageFloatData[0].length;
         int width = imageFloatData.length;
-        float max = (float) refFloatProcessor.getMax();
-        float min = (float) refFloatProcessor.getMin();
+        // Since ImageJ 1.52e16 (upstream commit 6ff4c119) create8BitImage() scales in double,
+        // not float precision, so the reference calculation below uses double as well.
+        double max = refFloatProcessor.getMax();
+        double min = refFloatProcessor.getMin();
 
         // scale from float to 8-bits
         int size = width*height;
         byte[] pixels8 = new byte[size];
-        float value;
+        double value;
         int ivalue;
-        float scale = 255f/(max-min);
+        double scale = 255.0/(max-min);
         for (int i=0; i<size; i++)
         {
             value = refFloatProcessor.getf(i)-min;
-            if (value<0f) value = 0f;
-            ivalue = (int)((value*scale)+0.5f);
+            if (value<0.0) value = 0.0;
+            ivalue = (int)((value*scale)+0.5);
             if (ivalue>255) ivalue = 255;
             pixels8[i] = (byte)ivalue;
 

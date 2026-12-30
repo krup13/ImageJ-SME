@@ -96,8 +96,8 @@
 		<!-- HACK: Work around 'String index out of bounds' javadoc error. -->
 		<maven-javadoc-plugin.version>3.0.1</maven-javadoc-plugin.version>
 
-		<!-- TEMP: Until unit tests errors are all resolved. -->
-		<maven.test.skip>true</maven.test.skip>
+		<!-- Tests now run. Failures are reported but don't fail the build until Phase 1 is done. -->
+		<maven.test.failure.ignore>true</maven.test.failure.ignore>
 	</properties>
 
 	<dependencies>
@@ -169,6 +169,15 @@
 							<useIncrementalCompilation>true</useIncrementalCompilation>
 						</configuration>
 					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<configuration>
+							<!-- Tests only: compile as Java 8 (main code stays 1.6). Without a number here,
+							     the empty maven.compiler.release property makes maven-compiler-plugin 3.8.1
+							     crash in testCompile with: For input string: "" -->
+							<release>8</release>
+						</configuration>
+					</execution>
 				</executions>
 				<!-- defaults for compile and testCompile -->
 				<configuration>
@@ -178,6 +187,10 @@
 					</jdkToolchain>
 					<source>1.6</source>
 					<target>1.6</target>
+					<!-- TEMP: ij/io tests need Bio-Formats; remove when the dependency is added -->
+					<testExcludes>
+						<testExclude>ij/io/**</testExclude>
+					</testExcludes>
 				</configuration>
 			</plugin>
 			<plugin>

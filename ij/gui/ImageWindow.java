@@ -24,6 +24,7 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 	protected ImagePlus imp;
 	protected ImageJ ij;
 	protected ImageCanvas ic;
+	protected boolean pendingStackLayout;
 	private double initialMagnification = 1;
 	private int newWidth, newHeight;
 	protected boolean closed;
@@ -88,8 +89,10 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 			ic = (this instanceof PlotWindow) ? new PlotCanvas(imp) : new ImageCanvas(imp);
 			newCanvas=true;
 		}
-		this.ic = ic;
 		ImageWindow previousWindow = imp.getWindow();
+		pendingStackLayout = this instanceof StackWindow
+			&& (previousWindow == null || newCanvas);
+		this.ic = ic;
 		setLayout(new ImageLayout(ic));
 		add(ic);
  		addFocusListener(this);
@@ -105,9 +108,10 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 			imp.setWindow(this);
 		}
 		if (previousWindow!=null) {
-			if (newCanvas)
-				setLocationAndSize(false);
-			else
+			if (newCanvas) {
+				if (!(this instanceof StackWindow))
+					setLocationAndSize(false);
+			} else
 				ic.update(previousWindow.getCanvas());
 			Point loc = previousWindow.getLocation();
 			setLocation(loc.x, loc.y);
@@ -130,7 +134,8 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 				this.imp.setOpenAsHyperStack(openAsHyperStack);
 			WindowManager.setCurrentWindow(this);
 		} else {
-			setLocationAndSize(false);
+			if (!(this instanceof StackWindow))
+				setLocationAndSize(false);
 			if (ij!=null && !IJ.isMacintosh()) {
 				Image img = ij.getIconImage();
 				if (img!=null) try {
@@ -154,7 +159,7 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 		}
 	}
 
-	private void setLocationAndSize(boolean updating) {
+	void setLocationAndSize(boolean updating) {
 		if (imp==null)
 			return;
 		int width = imp.getWidth();
@@ -219,29 +224,61 @@ public class ImageWindow extends Frame implements FocusListener, WindowListener,
 
 		screenHeight = maxWindow.y+maxWindow.height-sliderHeight;
 		screenWidth = maxWindow.x+maxWindow.width;
-		double mag = 1;
-		if (!(this instanceof PlotWindow)) { // unless a plot (always at 100%), zoom out to show all of image
-			while (xbase+width*mag>screenWidth || ybase+height*mag>=screenHeight) {
-				double mag2 = ImageCanvas.getLowerZoomLevel(mag);
-				if (mag2==mag) break;
-				mag = mag2;
-			}
-		}
-		
-		if (mag<1.0) {
+		int openMagnification = Prefs.getOpenMagnification();
+		boolean customMagnification = openMagnification!=0 && !(this instanceof PlotWindow) && !updating;
+		if (customMagnification) {
+			double mag = openMagnification/100.0;
 			initialMagnification = mag;
-			ic.setSize((int)(width*mag), (int)(height*mag));
-		}
-		ic.setMagnification(mag);
-		if (y+height*mag>screenHeight)
-			y = ybase;
-		if (Prefs.open100Percent && ic.getMagnification()<1.0) {
-			while(ic.getMagnification()<1.0)
-				ic.zoomIn(0, 0);
-			setSize(Math.min(width, screenWidth-x), Math.min(height, screenHeight-y));
+			if (x<maxWindow.x) x = maxWindow.x;
+			if (x>maxWindow.x+maxWindow.width-1) x = maxWindow.x+maxWindow.width-1;
+			if (y<maxWindow.y) y = maxWindow.y;
+			if (y>maxWindow.y+maxWindow.height-1) y = maxWindow.y+maxWindow.height-1;
+
+			ImageLayout layout = (ImageLayout)getLayout();
+			int availableFrameWidth = Math.max(1, maxWindow.x+maxWindow.width-x);
+			int availableFrameHeight = Math.max(1, maxWindow.y+maxWindow.height-y);
+			Dimension overhead = layout.getLayoutOverhead(this);
+			int initialCanvasWidth = availableFrameWidth-overhead.width;
+			int initialCanvasHeight = availableFrameHeight-overhead.height;
+			Dimension canvasSize = ic.configureMagnifiedViewport(mag,
+				Math.max(1, initialCanvasWidth), Math.max(1, initialCanvasHeight), 0, 0);
+			overhead = layout.getLayoutOverhead(this);
+			int frameWidth = Math.min(availableFrameWidth, canvasSize.width+overhead.width);
+			int frameHeight = Math.min(availableFrameHeight, canvasSize.height+overhead.height);
+			if (frameWidth<1) frameWidth = 1;
+			if (frameHeight<1) frameHeight = 1;
+			Dimension finalImageSize = layout.getImageSize(this, frameWidth, frameHeight);
+			canvasSize = ic.configureMagnifiedViewport(mag,
+				Math.max(1, finalImageSize.width), Math.max(1, finalImageSize.height), 0, 0);
+			frameWidth = Math.min(availableFrameWidth, canvasSize.width+layout.getLayoutOverhead(this).width);
+			frameHeight = Math.min(availableFrameHeight, canvasSize.height+layout.getLayoutOverhead(this).height);
+			setSize(Math.max(1, frameWidth), Math.max(1, frameHeight));
 			validate();
-		} else 
-			pack();
+		} else {
+			double mag = 1;
+			if (!(this instanceof PlotWindow)) { // unless a plot (always at 100%), zoom out to show all of image
+				while (xbase+width*mag>screenWidth || ybase+height*mag>=screenHeight) {
+					double mag2 = ImageCanvas.getLowerZoomLevel(mag);
+					if (mag2==mag) break;
+					mag = mag2;
+				}
+			}
+
+			if (mag<1.0) {
+				initialMagnification = mag;
+				ic.setSize((int)(width*mag), (int)(height*mag));
+			}
+			ic.setMagnification(mag);
+			if (y+height*mag>screenHeight)
+				y = ybase;
+			if (Prefs.open100Percent && ic.getMagnification()<1.0) {
+				while(ic.getMagnification()<1.0)
+					ic.zoomIn(0, 0);
+				setSize(Math.min(width, screenWidth-x), Math.min(height, screenHeight-y));
+				validate();
+			} else
+				pack();
+		}
 		if (!updating)
 			setLocation(x, y);
 	}

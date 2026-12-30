@@ -30,7 +30,14 @@ public class StackWindow extends ImageWindow implements Runnable, AdjustmentList
 		addMouseWheelListener(this);
 		if (sliceSelector==null && this.getClass().getName().indexOf("Image5D")!=-1)
 			sliceSelector = new Scrollbar(); // prevents Image5D from crashing
+		boolean customStackLayout = pendingStackLayout && Prefs.getOpenMagnification()!=0;
+		if (pendingStackLayout) {
+			setLocationAndSize(false);
+			pendingStackLayout = false;
+		}
 		pack();
+		if (customStackLayout)
+			constrainToMonitorBounds();
 		ic = imp.getCanvas();
 		if (ic!=null)
 			ic.setMaxBounds();
@@ -46,6 +53,27 @@ public class StackWindow extends ImageWindow implements Runnable, AdjustmentList
 			imp.setSlice(1);
 		thread = new Thread(this, "zSelector");
 		thread.start();
+	}
+
+	private void constrainToMonitorBounds() {
+		int x = getX();
+		int y = getY();
+		Rectangle maxWindow = GUI.getMaxWindowBounds(new Point(x, y));
+		if (maxWindow==null)
+			return;
+		if (x<maxWindow.x) x = maxWindow.x;
+		if (x>maxWindow.x+maxWindow.width-1) x = maxWindow.x+maxWindow.width-1;
+		if (y<maxWindow.y) y = maxWindow.y;
+		if (y>maxWindow.y+maxWindow.height-1) y = maxWindow.y+maxWindow.height-1;
+		int availableWidth = maxWindow.x+maxWindow.width-x;
+		int availableHeight = maxWindow.y+maxWindow.height-y;
+		int frameWidth = Math.min(getWidth(), availableWidth);
+		int frameHeight = Math.min(getHeight(), availableHeight);
+		if (frameWidth<1) frameWidth = 1;
+		if (frameHeight<1) frameHeight = 1;
+		setSize(frameWidth, frameHeight);
+		setLocation(x, y);
+		validate();
 	}
 
 	void addScrollbars(ImagePlus imp) {

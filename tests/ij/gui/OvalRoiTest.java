@@ -1,5 +1,5 @@
 package ij.gui;
-
+import org.junit.Ignore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -25,6 +25,13 @@ public class OvalRoiTest {
 
 	OvalRoi o;
 	
+	// helper - Ramanujan's approximation of an ellipse's perimeter, as used by OvalRoi since 1.52m
+	private double ellipsePerimeter(double width, double height) {
+		double a = width/2.0;
+		double b = height/2.0;
+		return Math.PI*(3*(a+b) - Math.sqrt((3*a+b)*(a+3*b)));
+	}
+
 	@Test
 	public void testOvalRoiIntIntIntInt() {
 		// try bad input
@@ -79,7 +86,7 @@ public class OvalRoiTest {
 		w = 10; h = 8;
 		uw = 1.0; uh = 1.0;
 		o = new OvalRoi(0,0,w,h);
-		assertEquals(Math.PI*(w*uw+h*uh)/2.0,o.getLength(),Assert.DOUBLE_TOL);
+		assertEquals(ellipsePerimeter(w*uw,h*uh),o.getLength(),Assert.DOUBLE_TOL);
 		
 		// valid input, with calibrated imageplus
 		ImagePlus ip = new ImagePlus("Sixto",new FloatProcessor(30,30,new float[30*30],null));
@@ -98,7 +105,7 @@ public class OvalRoiTest {
 		// expand oval's height
 		for (int i = 0; i < h; i++)
 			o.nudgeCorner(KeyEvent.VK_DOWN);
-		assertEquals(Math.PI*(w*uw+h*uh)/2.0,o.getLength(),Assert.DOUBLE_TOL);
+		assertEquals(ellipsePerimeter(w*uw,h*uh),o.getLength(),Assert.DOUBLE_TOL);
 	}
 
 	@Test
@@ -135,7 +142,7 @@ public class OvalRoiTest {
 		assertEquals(1,p.xpoints[3],Assert.DOUBLE_TOL);
 		assertEquals(0,p.ypoints[3],Assert.DOUBLE_TOL);
 	}
-
+@Ignore ("Req ImageCanvas & GUI")
 	@Test
 	public void testDraw() {
 		// note - can't test. requires an imagecanvas and thus a gui.
@@ -169,7 +176,6 @@ public class OvalRoiTest {
 		expectedNonZeroes = new int[]{16,17,18,19,20,26,27,31,32,36,37,43,47,58,69,80,81,87,92,93,97,98,104,105,106,107,108};
 		RoiHelpers.validateResult(proc, refVal, expectedNonZeroes);
 	}
-
 	// TODO note - bugs in OvalRoi.contains() reported to Wayne. He is not fixing. A correct implementation affects ShapeRoi
 	//          and Fill negatively. Maybe revisit later.
 	@Test

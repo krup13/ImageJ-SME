@@ -44,7 +44,10 @@ public class Menus {
 	public static final int NOT_INSTALLED = -4;
 	public static final int COMMAND_NOT_FOUND = -5;
 	
+	/** Default size of the Open Recent list. */
 	public static final int MAX_OPEN_RECENT_ITEMS = 15;
+	private static final String OPEN_RECENT_KEY = "recent.max";
+	private static final int OPEN_RECENT_LIMIT = 100; // highest allowed size
 
 	private static Menus instance;
 	private static MenuBar mbar;
@@ -427,7 +430,8 @@ public class Menus {
 
 	void addOpenRecentSubMenu(Menu menu) {
 		openRecentMenu = getMenu("File>Open Recent");
- 		for (int i=0; i<MAX_OPEN_RECENT_ITEMS; i++) {
+		int max = getMaxOpenRecentItems();
+ 		for (int i=0; i<max; i++) {
 			String path = Prefs.getString("recent" + (i/10)%10 + i%10);
 			if (path==null) break;
 			MenuItem item = new MenuItem(path);
@@ -1470,11 +1474,30 @@ public class Menus {
 			} else
 				i++;
 		}
-		if (count==MAX_OPEN_RECENT_ITEMS)
-			openRecentMenu.remove(MAX_OPEN_RECENT_ITEMS-1);
+		int max = getMaxOpenRecentItems();
+		while (count>=max) {
+			openRecentMenu.remove(count-1);
+			count--;
+		}
 		MenuItem item = new MenuItem(path);
 		openRecentMenu.insert(item, 0);
 		item.addActionListener(ij);
+	}
+
+	/** Returns the size of the Open Recent list (1-100). */
+	public static int getMaxOpenRecentItems() {
+		int n = (int)Prefs.get(OPEN_RECENT_KEY, MAX_OPEN_RECENT_ITEMS);
+		return Math.max(1, Math.min(n, OPEN_RECENT_LIMIT));
+	}
+
+	/** Saves a new list size and removes the oldest files if the list is too long. */
+	public static synchronized void setMaxOpenRecentItems(int n) {
+		n = Math.max(1, Math.min(n, OPEN_RECENT_LIMIT));
+		Prefs.set(OPEN_RECENT_KEY, n);
+		if (openRecentMenu!=null) {
+			while (openRecentMenu.getItemCount()>n)
+				openRecentMenu.remove(openRecentMenu.getItemCount() - 1 );
+		}
 	}
 
 	public static PopupMenu getPopupMenu() {
@@ -1717,7 +1740,7 @@ public class Menus {
 			prefs.put(key, value);
 			index++;
 		}
-		int n = openRecentMenu.getItemCount();
+		int n = Math.min(openRecentMenu.getItemCount(), getMaxOpenRecentItems());
 		for (int i=0; i<n; i++) {
 			String key = ""+i;
 			if (key.length()==1) key = "0"+key;
