@@ -11,8 +11,8 @@ public class CompositeImage extends ImagePlus {
 
 	/** Display modes (note: TRANSPARENT mode has not yet been implemented) */
 	public static final int COMPOSITE=1, COLOR=2, GRAYSCALE=3, TRANSPARENT=4;
-	public static final int MAX_CHANNELS = 8;
-	public static final Color[] colors = {Color.red, Color.green, Color.blue, Color.white, Color.cyan, Color.magenta, Color.yellow, Color.white};
+	public static final int MAX_CHANNELS = 9;
+	public static final Color[] colors = {Color.red, Color.green, Color.blue, Color.white, Color.cyan, Color.magenta, Color.yellow, Color.white, Color.orange};
 
 	int[] rgbPixels;
 	boolean newPixels;
@@ -773,7 +773,8 @@ public class CompositeImage extends ImagePlus {
 		rgbPixels = null;
 		awtImage = null;
 		channelLuts = null;
-		boolean[] active = new boolean[MAX_CHANNELS];
+		active = new boolean[MAX_CHANNELS];
+		for (int i = 0; i < MAX_CHANNELS; i++) active[i] = true;
 	}
 
 }
