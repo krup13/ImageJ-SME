@@ -254,7 +254,7 @@ public class MontageMaker implements PlugIn {
 			int last = channels[i].getStackSize();
 			montages[i] = makeMontage2(channels[i], columns, rows, scale, 1, last, inc, borderWidth, labels);
 		}
-		ImagePlus montage = (new RGBStackMerge()).mergeHyperstacks(montages, false);
+		ImagePlus montage = (new RGBStackMerge()).mergeHyperstacks(montages, false, true);
 		montage.setCalibration(montages[0].getCalibration());
 		montage.setTitle("Montage");
 		return montage;

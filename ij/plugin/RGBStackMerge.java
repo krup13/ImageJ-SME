@@ -1,9 +1,17 @@
 package ij.plugin;
-import ij.*;
-import ij.process.*;
-import ij.gui.*;
-import java.awt.*;
-import java.awt.image.*;
+import java.awt.Color;
+import java.awt.image.IndexColorModel;
+
+import ij.CompositeImage;
+import ij.IJ;
+import ij.ImagePlus;
+import ij.ImageStack;
+import ij.Macro;
+import ij.WindowManager;
+import ij.gui.GenericDialog;
+import ij.process.ColorProcessor;
+import ij.process.ImageProcessor;
+import ij.process.LUT;
 
 /** This plugin implements the Image/Color/Merge Channels command. */
 public class RGBStackMerge implements PlugIn {
@@ -27,7 +35,7 @@ public class RGBStackMerge implements PlugIn {
 	
 	public static ImagePlus mergeChannels(ImagePlus[] images, boolean keepSourceImages) {
 		RGBStackMerge rgbsm = new RGBStackMerge();
-		return rgbsm.mergeHyperstacks(images, keepSourceImages);
+		return rgbsm.mergeHyperstacks(images, keepSourceImages, true);
 	}
 
 	/** Combines grayscale stacks into one RGB or composite stack. */
@@ -158,11 +166,8 @@ public class RGBStackMerge implements PlugIn {
 		ImagePlus imp2;
 		boolean fourOrMoreChannelRGB = false;
 		for (int i=3; i<maxChannels; i++) {
-			if (stacks[i]!=null) {
-				if (!createComposite)	
-					fourOrMoreChannelRGB=true;
-				createComposite = true;
-			}
+    		if (stacks[i]!=null && !createComposite)
+        	fourOrMoreChannelRGB = true;
 		}
 		if (fourOrMoreChannelRGB)
 			createComposite = true;
@@ -179,7 +184,7 @@ public class RGBStackMerge implements PlugIn {
 		if (isRGB && extraIChannels>0) {
 			imp2 = mergeUsingRGBProjection(images, createComposite);
 		} else if ((createComposite&&!isRGB) || mergeHyperstacks) {
-			imp2 = mergeHyperstacks(images, keep);
+			imp2 = mergeHyperstacks(images, keep, createComposite);
 			if (imp2==null) return;
 		} else {
 			ImageStack rgb = mergeStacks(width, height, stackSize, stacks[0], stacks[1], stacks[2], keep);
@@ -206,7 +211,6 @@ public class RGBStackMerge implements PlugIn {
 			for (int i=0; i<maxChannels; i++) {
 				if (images[i]!=null) {
 					images[i].changes = false;
-					images[i].close();
 				}
 			}
 			if (imp2.getWindow()!=null)
@@ -256,7 +260,7 @@ public class RGBStackMerge implements PlugIn {
 	 		return none;
 	 }
 	 	
-	public ImagePlus mergeHyperstacks(ImagePlus[] images, boolean keep) {
+	public ImagePlus mergeHyperstacks(ImagePlus[] images, boolean keep, boolean createComposite) {
 		int n = images.length;
 		int channels = 0;
 		for (int i=0; i<n; i++) {
@@ -265,7 +269,7 @@ public class RGBStackMerge implements PlugIn {
 		if (channels<2) return null;
 		ImagePlus[] images2 = new ImagePlus[channels];
 		Color[] defaultColors = {
-			Color.red, Color.green, Color.blue, Color.white,
+			Color.red, Color.green, Color.blue, Color.gray,
 			Color.cyan, Color.magenta, Color.yellow, Color.orange, Color.white
 		};
 		Color[] colors = new Color[channels];
@@ -300,10 +304,7 @@ public class RGBStackMerge implements PlugIn {
 					if (keep)
 						ip = ip.duplicate();
 					stack2.addSlice(label, ip);
-					if (keep)
-						index[c]++;
-					else
-						stacks[c].deleteSlice(1);
+					index[c]++;
 				}
 			}
 		}
@@ -336,6 +337,7 @@ public class RGBStackMerge implements PlugIn {
 		}
 		imp2.setOpenAsHyperStack(true);
 		return imp2;
+		
 	}
 	
 	private boolean isDuplicate(int index, ImagePlus[] images) {
@@ -348,11 +350,11 @@ public class RGBStackMerge implements PlugIn {
 
 	/** Deprecated; replaced by mergeChannels(). */
 	public ImagePlus createComposite(int w, int h, int d, ImageStack[] stacks, boolean keep) {
-		ImagePlus[] images = new ImagePlus[stacks.length];
-		for (int i=0; i<stacks.length; i++)
-			images[i] = new ImagePlus(""+i, stacks[i]);
-		return mergeHyperstacks(images, keep);
-	}
+    ImagePlus[] images = new ImagePlus[stacks.length];
+    for (int i=0; i<stacks.length; i++)
+        images[i] = new ImagePlus(""+i, stacks[i]);
+    return mergeHyperstacks(images, keep, true);
+}
 
 	public static ImageStack mergeStacks(ImageStack red, ImageStack green, ImageStack blue, boolean keepSource) {
 		RGBStackMerge merge = new RGBStackMerge();
