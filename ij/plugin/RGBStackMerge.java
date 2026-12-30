@@ -8,8 +8,8 @@ import java.awt.image.*;
 /** This plugin implements the Image/Color/Merge Channels command. */
 public class RGBStackMerge implements PlugIn {
 	private static String none = "*None*";
-	private static int maxChannels = 7;
-	private static String[] colors = {"red", "green", "blue", "gray", "cyan", "magenta", "yellow"};
+	private static int maxChannels = 9;
+	private static String[] colors = {"red", "green", "blue", "gray", "cyan", "magenta", "yellow", "orange", "white"};
 	private static boolean staticCreateComposite = true;
 	private static boolean staticKeep;
 	private static boolean staticIgnoreLuts;
@@ -30,7 +30,7 @@ public class RGBStackMerge implements PlugIn {
 		return rgbsm.mergeHyperstacks(images, keepSourceImages);
 	}
 
-	/** Combines up to seven grayscale stacks into one RGB or composite stack. */
+	/** Combines grayscale stacks into one RGB or composite stack. */
 	public void mergeStacks() {
 		int[] wList = WindowManager.getIDList();
 		if (wList==null) {
@@ -61,13 +61,10 @@ public class RGBStackMerge implements PlugIn {
 		}
 
 		GenericDialog gd = new GenericDialog("Merge Channels");
-		gd.addChoice("C1 (red):", titles, macro?none:names[0]);
-		gd.addChoice("C2 (green):", titles, macro?none:names[1]);
-		gd.addChoice("C3 (blue):", titles, macro?none:names[2]);
-		gd.addChoice("C4 (gray):", titles, macro?none:names[3]);
-		gd.addChoice("C5 (cyan):", titles, macro?none:names[4]);
-		gd.addChoice("C6 (magenta):", titles, macro?none:names[5]);
-		gd.addChoice("C7 (yellow):", titles, macro?none:names[6]);
+		for (int i=0; i<maxChannels; i++) {
+			String colorLabel = i<colors.length ? colors[i] : ("ch" + (i+1));
+			gd.addChoice("C"+(i+1)+" ("+colorLabel+"):", titles, macro?none:names[i]);
+		}
 
 		gd.addCheckbox("Create composite", createComposite);
 		gd.addCheckbox("Keep source images", keep);
@@ -96,7 +93,6 @@ public class RGBStackMerge implements PlugIn {
 		int slices = 0;
 		int frames = 0;
 		for (int i=0; i<maxChannels; i++) {
-			//IJ.log(i+"  "+index[i]+"	"+titles[index[i]]+"  "+wList.length);
 			if (index[i]<wList.length) {
 				images[i] = WindowManager.getImage(wList[index[i]]);
 				if (width==0) {
@@ -241,7 +237,7 @@ public class RGBStackMerge implements PlugIn {
 				break;
 			}
 		}
-	 	if (name==null) {
+	 	if (name==null && channel-1 < colors.length) {
 			for (int i=titles.length-1; i>=0; i--) {
 				int index = titles[i].indexOf(colors[channel-1]);
 				if (titles!=null && index!=-1 && (firstChannelName==null||titles[i].contains(firstChannelName))) {
@@ -268,14 +264,16 @@ public class RGBStackMerge implements PlugIn {
 		}
 		if (channels<2) return null;
 		ImagePlus[] images2 = new ImagePlus[channels];
-		Color[] defaultColors = {Color.red,Color.green,Color.blue,Color.white,Color.cyan,Color.magenta,Color.yellow};
+		Color[] defaultColors = {
+			Color.red, Color.green, Color.blue, Color.white,
+			Color.cyan, Color.magenta, Color.yellow, Color.orange, Color.white
+		};
 		Color[] colors = new Color[channels];
 		int j = 0;
 		for (int i=0; i<n; i++) {
 			if (images[i]!=null) {
 				images2[j] = images[i];
-				if (i<defaultColors.length)
-					colors[j] = defaultColors[i];
+				colors[j] = i<defaultColors.length ? defaultColors[i] : Color.white;
 				j++;
 			}
 		}
@@ -293,7 +291,6 @@ public class RGBStackMerge implements PlugIn {
 		int slices = imp.getNSlices();
 		int frames = imp.getNFrames();
 		ImageStack stack2 = new ImageStack(w, h);
-		//IJ.log("mergeHyperstacks: "+w+" "+h+" "+channels+" "+slices+" "+frames);
 		int[] index = new int[channels];
 		for (int t=0; t<frames; t++) {
 			for (int z=0; z<slices; z++) {
@@ -342,7 +339,6 @@ public class RGBStackMerge implements PlugIn {
 	}
 	
 	private boolean isDuplicate(int index, ImagePlus[] images) {
-		int count = 0;
 		for (int i=0; i<index; i++) {
 			if (images[index]==images[i])
 				return true;
@@ -359,7 +355,7 @@ public class RGBStackMerge implements PlugIn {
 	}
 
 	public static ImageStack mergeStacks(ImageStack red, ImageStack green, ImageStack blue, boolean keepSource) {
-        RGBStackMerge merge = new RGBStackMerge();
+		RGBStackMerge merge = new RGBStackMerge();
 		return merge.mergeStacks(red.getWidth(), red.getHeight(), red.getSize(), red, green, blue, keepSource);
 	}
 
@@ -394,7 +390,7 @@ public class RGBStackMerge implements PlugIn {
 				rgb.addSlice(null, cp);
 				if ((i%inc) == 0) IJ.showProgress((double)i/d);
 			}
-		IJ.showProgress(1.0);
+			IJ.showProgress(1.0);
 		} catch(OutOfMemoryError o) {
 			IJ.outOfMemory("Merge Stacks");
 			IJ.showProgress(1.0);
@@ -422,7 +418,7 @@ public class RGBStackMerge implements PlugIn {
 	}
 
 	byte[] getPixels(ImageStack stack, int slice, int color) {
-		 if (stack==null)
+		if (stack==null)
 			return blank;
 		Object pixels = stack.getPixels(slice);
 		if (!(pixels instanceof int[])) {
@@ -454,6 +450,4 @@ public class RGBStackMerge implements PlugIn {
 	public void setScaleWhenConverting(boolean scale) {
 		this.scaleWhenConverting = scale;
 	}
-
 }
-
