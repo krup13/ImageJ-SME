@@ -9,6 +9,7 @@ Add a new entry **at the top** each time such a PR is merged.
 
 | Version | Date | PR | Title | Tests run | Failures | Errors |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 3.11.0 | 30/12/2026 | #6 | Support 9-channel merge and composite rendering in CompositeImage | - | - | - |
 | 3.10.0 | 29/12/2026 | #25 | Fix the remaining ROI unit tests and the order-dependent ImagePlus test | 1154 | 0 | 0 |
 | 3.9.0 | 29/12/2026 | #24 | ROI Manager: keep both stroke and fill color (imagej/ImageJ#269) | 1149 | 17 | 0 |
 | 3.8.0 | 25/12/2026 | #23 | Configurable default magnification for newly opened images | 1137 | 16 | 0 |
@@ -26,6 +27,17 @@ Add a new entry **at the top** each time such a PR is merged.
 | 2.1.0 | 12/12/2026 | #9 | Fix CompositeImage, VirtualStack, ResultsTable and CurveFitter Issues | 1074 | 63 | 0 |
 | 2.0.0 | 12/12/2026 | #8 | Enable unit tests in Maven build | 1074 | 75 | 3 |
 | 1.0.0 | 23/03/2022 | – | Tests skipped in Maven (maven.test.skip=true) | 0 | – | – |
+
+---
+## [3.11.0] – Support 9-channel merge and composite rendering in CompositeImage
+
+**PR:** https://github.com/krup13/ImageJ-SME/pull/6 · **Branch:** `assignment_Nabilah` · **Author:** Nabilah
+
+### Changed
+- `ij/CompositeImage.java`: Set `MAX_CHANNELS = 9`, expanded `colors` to 9 entries ending with `Color.orange`, and reset the unshadowed `active` array in `setChannelsUpdated()` to prevent `ArrayIndexOutOfBoundsException` on channel 9.
+
+### Manual verification
+- Recompiled `ij/` via PowerShell (excluding `tests/`) and verified 9-channel composite merge and RGB output in ImageJ with no exceptions.
 
 ---
 ## [3.10.0] – Fix the remaining ROI unit tests and the order-dependent ImagePlus test
